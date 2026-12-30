@@ -6,5 +6,6 @@ contextBridge.exposeInMainWorld('azs', {
   validateAttachments: payload => ipcRenderer.invoke('validate-attachments', payload),
   testConnection: cfg => ipcRenderer.invoke('test-connection', cfg),
   sendMail: payload => ipcRenderer.invoke('send-mail', payload),
+  cancelSend: () => ipcRenderer.invoke('cancel-send'),
   onProgress: cb => ipcRenderer.on('send-progress', (_e, data) => cb(data))
 });
