@@ -1,7 +1,7 @@
 {
   "name": "azs-mail",
-  "version": "1.0.0",
-  "description": "AZS Mail - professional glassmorphism SMTP desktop app",
+  "version": "1.1.0",
+  "description": "AZS Mail - professional glassmorphism SMTP desktop app with per-row CSV attachments",
   "main": "main.js",
   "author": "AZS",
   "license": "MIT",
@@ -23,7 +23,9 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "AZS Mail"
+      "shortcutName": "AZS Mail",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
     }
   }
 }
