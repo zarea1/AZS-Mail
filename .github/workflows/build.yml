@@ -1,0 +1,81 @@
+name: Build AZS Mail Windows Installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Prepare AZS logo and Windows icon
+        shell: pwsh
+        run: |
+          Expand-Archive -Path AZS-Mail-Installer.zip -DestinationPath extracted -Force
+          $logo = Get-ChildItem -Path extracted -Recurse -Include *.webp,*.png,*.jpg,*.jpeg | Select-Object -First 1
+          if (-not $logo) { throw 'AZS logo not found in AZS-Mail-Installer.zip' }
+          Write-Host "Using logo: $($logo.FullName)"
+          New-Item -ItemType Directory -Force assets, build | Out-Null
+          Copy-Item $logo.FullName "source-logo$($logo.Extension)" -Force
+          python -m pip install --quiet pillow
+          @'
+          import glob
+          from PIL import Image
+          src = glob.glob('source-logo.*')[0]
+          img = Image.open(src).convert('RGBA')
+          side = min(img.size)
+          left = (img.width - side) // 2
+          top = (img.height - side) // 2
+          img = img.crop((left, top, left + side, top + side))
+          img.resize((512, 512), Image.LANCZOS).save('assets/logo.png')
+          img.resize((256, 256), Image.LANCZOS).save('build/icon.ico', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])
+          print('Logo and icon created')
+          '@ | Set-Content convert_logo.py
+          python convert_logo.py
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check source syntax
+        run: |
+          node --check main.js
+          node --check preload.js
+
+      - name: Build Windows installer EXE
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist
+
+      - name: Show installer
+        shell: pwsh
+        run: Get-ChildItem dist -Filter *.exe | Format-Table Name, Length
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AZS-Mail-Installer
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: Publish installer to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: AZS Mail v1.0.0
+          body: |
+            AZS Mail for Windows - professional glassmorphism SMTP desktop app.
+            Download AZS-Mail-Setup-1.0.0.exe below and run it to install.
+            Features: SMTP sending, CSV personalisation with {{name}} placeholders, multiple attachments of any type, provider presets and live send progress.
+          files: dist/*.exe
