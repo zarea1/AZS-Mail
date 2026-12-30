@@ -5,75 +5,75 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
 <title>AZS Mail</title>
 <style>
-:root{--ink:#f5f6ff;--muted:#a3aed8;--line:rgba(255,255,255,.14);--card:linear-gradient(155deg,rgba(255,255,255,.115),rgba(255,255,255,.04));--accent:#38bdf8;--violet:#7c5cff;--good:#34d399;--bad:#fb7185;--warn:#fbbf24}
+/* Palette: Education Development Fund emblem - gold, red, black and white */
+:root{--ink:#fbf7ec;--muted:#c9b995;--line:rgba(212,175,55,.22);--card:linear-gradient(155deg,rgba(255,248,225,.10),rgba(255,248,225,.035));--gold:#d4af37;--gold2:#f0d48a;--red:#ce1126;--good:#34d399;--bad:#fb7185;--warn:#fbbf24}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,Arial,sans-serif;font-size:13.5px;color:var(--ink);background:radial-gradient(820px 500px at 92% -10%,rgba(14,165,199,.45),transparent 55%),radial-gradient(760px 540px at -6% 110%,rgba(124,58,237,.5),transparent 55%),radial-gradient(520px 380px at 55% 118%,rgba(219,39,119,.28),transparent 55%),linear-gradient(145deg,#070b20,#0c1330 58%,#071827);background-attachment:fixed;min-height:100vh}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
-.sidebar{position:fixed;inset:0 auto 0 0;width:212px;padding:18px 15px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(10,14,38,.74),rgba(8,12,30,.55));border-right:1px solid var(--line);backdrop-filter:blur(22px) saturate(150%)}
+body{margin:0;font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,Arial,sans-serif;font-size:13.5px;color:var(--ink);background:radial-gradient(820px 500px at 92% -10%,rgba(212,175,55,.34),transparent 55%),radial-gradient(760px 540px at -6% 110%,rgba(206,17,38,.30),transparent 55%),radial-gradient(520px 380px at 55% 118%,rgba(212,175,55,.18),transparent 55%),linear-gradient(145deg,#080706,#171208 58%,#0b0906);background-attachment:fixed;min-height:100vh}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(212,175,55,.35);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+.sidebar{position:fixed;inset:0 auto 0 0;width:212px;padding:18px 15px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(24,19,10,.82),rgba(12,10,7,.66));border-right:1px solid var(--line);backdrop-filter:blur(22px) saturate(150%)}
 .brand{display:flex;align-items:center;gap:11px}
-.logo{width:54px;height:54px;border-radius:16px;object-fit:cover;border:1px solid rgba(255,255,255,.45);box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,.05);background:rgba(255,255,255,.1)}
+.logo{width:56px;height:56px;border-radius:16px;object-fit:cover;border:1px solid rgba(212,175,55,.65);box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 4px rgba(212,175,55,.08);background:#000}
 .brand h1{margin:0;font-size:21px;letter-spacing:.3px;line-height:1.1}
-.brand h1 em{font-style:normal;background:linear-gradient(90deg,#7dd3fc,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand h1 em{font-style:normal;background:linear-gradient(90deg,#f6d365,#d4af37 55%,#e05252);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
-.version{margin:13px 0 2px;align-self:flex-start;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.6px;color:#a7f3d0;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4)}
+.version{margin:13px 0 2px;align-self:flex-start;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.6px;color:#1a1405;background:linear-gradient(90deg,#f0d48a,#d4af37);border:1px solid rgba(240,212,138,.7)}
 .nav{margin-top:12px;display:flex;flex-direction:column;gap:3px}
-.nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;color:#d7defc;text-decoration:none;font-size:13px;font-weight:600;transition:all .18s ease}
-.nav a:hover{background:rgba(255,255,255,.1);transform:translateX(3px)}
-.nav .n{width:21px;height:21px;flex:0 0 21px;display:grid;place-items:center;border-radius:7px;font-size:11px;color:#fff;background:linear-gradient(135deg,var(--violet),#0ea5c6)}
-.sidefoot{margin-top:auto;color:#7f8cc0;font-size:10.5px;line-height:1.55;border-top:1px solid var(--line);padding-top:11px}
+.nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;color:#f3e9cf;text-decoration:none;font-size:13px;font-weight:600;transition:all .18s ease}
+.nav a:hover{background:rgba(212,175,55,.14);transform:translateX(3px)}
+.nav .n{width:21px;height:21px;flex:0 0 21px;display:grid;place-items:center;border-radius:7px;font-size:11px;color:#fff;background:linear-gradient(135deg,#b8860b,#ce1126)}
+.sidefoot{margin-top:auto;color:#9a8a68;font-size:10.5px;line-height:1.55;border-top:1px solid var(--line);padding-top:11px}
 .main{margin-left:212px;padding:20px 24px 14px;max-width:1080px}
 .topbar{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .topbar h2{margin:0;font-size:21px}.topbar p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
 .stats{margin-left:auto;display:flex;gap:8px}
 .stat{min-width:78px;padding:8px 12px;text-align:center;border-radius:13px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(16px)}
-.stat b{display:block;font-size:18px;line-height:1.15}.stat span{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
-.card{padding:16px 18px;margin-bottom:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 42px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.26);backdrop-filter:blur(20px) saturate(150%);transition:transform .2s ease,border-color .2s ease}
-.card:hover{border-color:rgba(255,255,255,.26)}
+.stat b{display:block;font-size:18px;line-height:1.15;color:var(--gold2)}.stat span{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.card{padding:16px 18px;margin-bottom:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,248,225,.22);backdrop-filter:blur(20px) saturate(150%);transition:transform .2s ease,border-color .2s ease}
+.card:hover{border-color:rgba(212,175,55,.42)}
 .cardhead{display:flex;gap:11px;align-items:flex-start}
-.step{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:10px;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--violet),#0ea5c6);box-shadow:0 8px 18px rgba(80,70,229,.45)}
-.card h3{margin:1px 0 2px;font-size:15.5px}.hint{margin:0;color:var(--muted);font-size:12.5px;line-height:1.55}.hint code{color:#bae6fd;background:rgba(56,189,248,.14);padding:0 5px;border-radius:5px;font-size:11.5px}
+.step{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:10px;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#b8860b,#ce1126);box-shadow:0 8px 18px rgba(184,134,11,.42)}
+.card h3{margin:1px 0 2px;font-size:15.5px}.hint{margin:0;color:var(--muted);font-size:12.5px;line-height:1.55}.hint code{color:var(--gold2);background:rgba(212,175,55,.15);padding:0 5px;border-radius:5px;font-size:11.5px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:11px}@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}.stats{display:none}}
-label{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;color:#c9d3f8;margin:11px 0 4px}
-input,select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(6,10,28,.5);color:#fff;font:inherit;font-size:13px;outline:none;transition:all .18s ease}
-input::placeholder,textarea::placeholder{color:#6d7cb0}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.2);background:rgba(6,10,28,.72)}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;color:#e8dcc0;margin:11px 0 4px}
+input,select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid rgba(212,175,55,.30);background:rgba(16,13,8,.58);color:#fff;font:inherit;font-size:13px;outline:none;transition:all .18s ease}
+input::placeholder,textarea::placeholder{color:#8a7d63}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.22);background:rgba(16,13,8,.78)}
 select option{color:#111}textarea{resize:vertical;line-height:1.55}
-.btn{border:0;cursor:pointer;padding:9px 15px;border-radius:11px;font:inherit;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(90deg,#6d4aff,#0ea5c6);box-shadow:0 9px 20px rgba(79,70,229,.36);transition:all .18s ease}
-.btn:hover{transform:translateY(-1px);filter:brightness(1.12)}.btn:active{transform:translateY(0) scale(.99)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.btn.ghost{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.25);box-shadow:none}
-.btn.danger{background:linear-gradient(90deg,#e11d48,#f97316);box-shadow:0 9px 20px rgba(225,29,72,.35)}
-.btn.send{flex:1;padding:13px;font-size:15px;border-radius:13px;background:linear-gradient(90deg,#7c3aed,#2563eb 55%,#06b6d4)}
+.btn{border:0;cursor:pointer;padding:9px 15px;border-radius:11px;font:inherit;font-weight:700;font-size:13px;color:#1a1405;background:linear-gradient(90deg,#f0d48a,#d4af37 60%,#b8860b);box-shadow:0 9px 20px rgba(184,134,11,.38);transition:all .18s ease}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}.btn:active{transform:translateY(0) scale(.99)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.ghost{background:rgba(255,248,225,.08);border:1px solid rgba(212,175,55,.4);box-shadow:none;color:#f3e9cf}
+.btn.danger{background:linear-gradient(90deg,#ce1126,#e05252);color:#fff;box-shadow:0 9px 20px rgba(206,17,38,.38)}
+.btn.send{flex:1;padding:13px;font-size:15px;border-radius:13px;color:#fff;background:linear-gradient(90deg,#ce1126,#a31621 45%,#b8860b)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .sendrow{display:flex;gap:9px;align-items:stretch}
-.chip{cursor:pointer;padding:5px 10px;border-radius:999px;border:1px solid rgba(125,211,252,.5);background:rgba(56,189,248,.13);color:#bae6fd;font-size:12px;font-weight:700;font-family:inherit;transition:all .15s ease}
-.chip:hover{background:rgba(56,189,248,.28);transform:translateY(-1px)}
-.check{display:flex;align-items:center;gap:8px;font-size:13px;color:#dbe4ff;margin-top:12px;cursor:pointer}.check input{width:auto;accent-color:var(--accent);transform:scale(1.15)}
-.drop{margin-top:12px;padding:13px 15px;border:1.5px dashed rgba(125,211,252,.42);border-radius:14px;background:rgba(56,189,248,.06)}
+.chip{cursor:pointer;padding:5px 10px;border-radius:999px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.13);color:var(--gold2);font-size:12px;font-weight:700;font-family:inherit;transition:all .15s ease}
+.chip:hover{background:rgba(212,175,55,.28);transform:translateY(-1px)}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:#f3e9cf;margin-top:12px;cursor:pointer}.check input{width:auto;accent-color:var(--gold);transform:scale(1.15)}
+.drop{margin-top:12px;padding:13px 15px;border:1.5px dashed rgba(212,175,55,.48);border-radius:14px;background:rgba(212,175,55,.06)}
 .drop b{font-size:13.5px}.drop p{margin:3px 0 0;color:var(--muted);font-size:12.5px;line-height:1.55}
-.tip{margin-top:12px;padding:11px 14px;border-radius:12px;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.35);color:#fde68a;font-size:12.5px;line-height:1.6;display:none}
+.tip{margin-top:12px;padding:11px 14px;border-radius:12px;background:rgba(212,175,55,.10);border:1px solid rgba(212,175,55,.42);color:#f6e3ae;font-size:12.5px;line-height:1.6;display:none}
 table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}
-th{text-align:left;padding:7px 9px;color:#9fb0e6;font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;border-bottom:1px solid var(--line)}
-td{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top;word-break:break-word}
-tr:hover td{background:rgba(255,255,255,.04)}
+th{text-align:left;padding:7px 9px;color:#d8c491;font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;border-bottom:1px solid var(--line)}
+td{padding:7px 9px;border-bottom:1px solid rgba(255,248,225,.07);vertical-align:top;word-break:break-word}
+tr:hover td{background:rgba(212,175,55,.05)}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .pill.ok{color:#a7f3d0;background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.45)}
-.pill.bad{color:#fecdd3;background:rgba(251,113,133,.15);border:1px solid rgba(251,113,133,.5)}
-.pill.none{color:#c7d2fe;background:rgba(148,163,255,.13);border:1px solid rgba(148,163,255,.35)}
-.summary{margin-top:11px;padding:10px 13px;border-radius:12px;background:rgba(6,10,28,.45);border:1px solid var(--line);font-size:12.5px;line-height:1.6}
-.file{display:flex;align-items:center;gap:9px;padding:8px 11px;margin-top:7px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:12.5px}.file small{color:var(--muted)}.file button{margin-left:auto;background:none;border:0;color:#fda4af;cursor:pointer;font-size:14px}
-.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:12px 0 8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--good),#22d3ee);border-radius:99px;transition:width .35s ease}
+.pill.bad{color:#fecdd3;background:rgba(206,17,38,.18);border:1px solid rgba(251,113,133,.55)}
+.pill.none{color:#e8dcc0;background:rgba(212,175,55,.13);border:1px solid rgba(212,175,55,.4)}
+.summary{margin-top:11px;padding:10px 13px;border-radius:12px;background:rgba(16,13,8,.5);border:1px solid var(--line);font-size:12.5px;line-height:1.6}
+.file{display:flex;align-items:center;gap:9px;padding:8px 11px;margin-top:7px;border-radius:10px;background:rgba(255,248,225,.06);border:1px solid var(--line);font-size:12.5px}.file small{color:var(--muted)}.file button{margin-left:auto;background:none;border:0;color:#fda4af;cursor:pointer;font-size:14px}
+.bar{height:10px;border-radius:99px;background:rgba(255,248,225,.12);overflow:hidden;margin:12px 0 8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8860b,#d4af37,#ce1126);border-radius:99px;transition:width .35s ease}
 .eta{color:var(--muted);font-size:12px;min-height:16px;margin-bottom:10px}
-#log{height:140px;overflow:auto;margin-top:6px;background:rgba(3,6,20,.6);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:Consolas,'Cascadia Mono',monospace;font-size:12px;line-height:1.65;white-space:pre-wrap}
-.ok{color:#6ee7b7}.err{color:#fda4af}.info{color:#93c5fd}
-footer{color:#7f8cc0;font-size:11.5px;text-align:center;padding:4px 0 10px}
-/* On-screen notifications */
+#log{height:140px;overflow:auto;margin-top:6px;background:rgba(5,4,3,.68);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:Consolas,'Cascadia Mono',monospace;font-size:12px;line-height:1.65;white-space:pre-wrap}
+.ok{color:#6ee7b7}.err{color:#fda4af}.info{color:var(--gold2)}
+footer{color:#9a8a68;font-size:11.5px;text-align:center;padding:4px 0 10px}
 #toasts{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:9px;width:360px;max-width:calc(100vw - 32px)}
-.toast{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;color:#fff;font-size:13px;line-height:1.5;background:rgba(13,18,44,.88);border:1px solid rgba(255,255,255,.24);box-shadow:0 18px 44px rgba(0,0,0,.5);backdrop-filter:blur(18px) saturate(160%);animation:toastIn .32s cubic-bezier(.2,.9,.25,1.15);cursor:pointer}
+.toast{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;color:#fff;font-size:13px;line-height:1.5;background:rgba(22,18,11,.92);border:1px solid rgba(212,175,55,.4);box-shadow:0 18px 44px rgba(0,0,0,.55);backdrop-filter:blur(18px) saturate(160%);animation:toastIn .32s cubic-bezier(.2,.9,.25,1.15);cursor:pointer}
 .toast.hide{opacity:0;transform:translateX(24px);transition:all .3s ease}
 .toast .ic{flex:0 0 26px;width:26px;height:26px;display:grid;place-items:center;border-radius:9px;font-size:14px;font-weight:800}
-.toast.error{border-color:rgba(251,113,133,.65)}.toast.error .ic{background:rgba(251,113,133,.25);color:#fecdd3}
+.toast.error{border-color:rgba(206,17,38,.75)}.toast.error .ic{background:rgba(206,17,38,.3);color:#fecdd3}
 .toast.success{border-color:rgba(52,211,153,.6)}.toast.success .ic{background:rgba(52,211,153,.25);color:#a7f3d0}
-.toast.info{border-color:rgba(56,189,248,.6)}.toast.info .ic{background:rgba(56,189,248,.25);color:#bae6fd}
+.toast.info{border-color:rgba(212,175,55,.65)}.toast.info .ic{background:rgba(212,175,55,.28);color:#f6e3ae}
 .toast.warn{border-color:rgba(251,191,36,.6)}.toast.warn .ic{background:rgba(251,191,36,.25);color:#fde68a}
 .toast b{display:block;font-size:13px;margin-bottom:1px}
 @keyframes toastIn{from{opacity:0;transform:translateX(34px) scale(.97)}to{opacity:1;transform:none}}
@@ -82,9 +82,9 @@ footer{color:#7f8cc0;font-size:11.5px;text-align:center;padding:4px 0 10px}
 <body>
 <div id="toasts"></div>
 <aside class="sidebar">
-<div class="brand"><img class="logo" src="../assets/logo.png" alt="AZS logo" onerror="this.style.display='none'">
+<div class="brand"><img class="logo" src="../assets/logo.png" alt="AZS Mail icon" onerror="this.style.display='none'">
 <div><h1>AZS <em>Mail</em></h1><p>Personalised email, sent beautifully.</p></div></div>
-<span class="version">VERSION 1.2.0</span>
+<span class="version">VERSION 1.3.0</span>
 <nav class="nav">
 <a href="#smtp"><span class="n">1</span>SMTP server</a>
 <a href="#people"><span class="n">2</span>Recipients &amp; CSV</a>
@@ -102,7 +102,6 @@ footer{color:#7f8cc0;font-size:11.5px;text-align:center;padding:4px 0 10px}
 <div class="stat"><b id="stSent">0</b><span>Sent</span></div>
 <div class="stat"><b id="stFailed">0</b><span>Failed</span></div>
 </div></div>
-
 <section class="card" id="smtp"><div class="cardhead"><div class="step">1</div><div><h3>SMTP server</h3><p class="hint">Pick Gmail or Outlook and AZS Mail tunes itself &mdash; or type your address and it will recognise your provider.</p></div></div>
 <label>Provider</label><select id="preset"><option value="custom">Custom server</option><option value="gmail">Gmail</option><option value="outlook">Outlook / Microsoft 365</option><option value="yahoo">Yahoo Mail</option><option value="zoho">Zoho Mail</option></select>
 <div class="tip" id="providerTip"></div>
@@ -112,7 +111,6 @@ footer{color:#7f8cc0;font-size:11.5px;text-align:center;padding:4px 0 10px}
 <div class="grid2"><div><label>Reply-To (optional)</label><input id="replyTo" placeholder="support@example.com"></div><div><label>Pause between emails (ms)</label><input id="delay" type="number" value="300" min="0"></div></div>
 <div class="btns"><button class="btn ghost" id="testBtn">Test connection</button></div>
 </section>
-
 <section class="card" id="people"><div class="cardhead"><div class="step">2</div><div><h3>Recipients &amp; CSV</h3><p class="hint">Needs an <code>email</code> column. Add <code>Attachment</code> and <b>each row sends its own file</b> (name, relative or full path, or several separated by <code>;</code>). Other columns become placeholders. Comfortably handles 2,000+ rows.</p></div></div>
 <div class="drop"><b>Start with your spreadsheet</b><p>Attachment files are looked for next to the CSV first; if they live elsewhere, choose their folder in step 4.</p>
 <div class="btns"><button class="btn" id="csvBtn">&#128194; Load CSV file</button><button class="btn ghost" id="sampleBtn">Sample CSV</button><button class="btn ghost" id="clearCsvBtn">Clear</button></div></div>
@@ -121,14 +119,12 @@ footer{color:#7f8cc0;font-size:11.5px;text-align:center;padding:4px 0 10px}
 <label>Or type recipients manually (one per line)</label><textarea id="manual" rows="3" placeholder="sara@example.com&#10;Omar Ali &lt;omar@example.com&gt;"></textarea>
 <div class="grid2"><div><label>CC (optional)</label><input id="cc" placeholder="cc@example.com"></div><div><label>BCC (optional)</label><input id="bcc" placeholder="bcc@example.com"></div></div>
 </section>
-
 <section class="card" id="message"><div class="cardhead"><div class="step">3</div><div><h3>Message</h3><p class="hint">Personalise with CSV placeholders &mdash; click to insert:</p></div></div>
 <div class="btns" style="margin-top:10px"><button class="chip" data-ph="{{name}}">{{name}}</button><button class="chip" data-ph="{{email}}">{{email}}</button><button class="chip" data-ph="{{company}}">{{company}}</button><button class="chip" data-ph="{{city}}">{{city}}</button></div>
 <label>Subject</label><input id="subject" placeholder="Hello {{name}}, your document is attached">
 <label>Message body</label><textarea id="body" rows="8" placeholder="Hello {{name}},&#10;&#10;Please find your personal document attached.&#10;&#10;Best regards,&#10;AZS Team"></textarea>
 <label class="check"><input type="checkbox" id="isHtml"> Body is HTML</label>
 </section>
-
 <section class="card" id="files"><div class="cardhead"><div class="step">4</div><div><h3>Attachments</h3><p class="hint"><b>Per-row files</b> come from the CSV <code>Attachment</code> column. <b>Shared files</b> are added to every email too.</p></div></div>
 <div class="drop"><b>Where are the per-row files?</b><p id="folderInfo">Not chosen &mdash; AZS Mail will look next to your CSV (and in an <code>attachments</code> folder beside it).</p>
 <div class="btns"><button class="btn" id="folderBtn">&#128193; Choose attachments folder</button><button class="btn ghost" id="recheckBtn">Re-check files</button></div></div>
@@ -137,13 +133,12 @@ footer{color:#7f8cc0;font-size:11.5px;text-align:center;padding:4px 0 10px}
 <button class="btn ghost" id="attachBtn">&#128206; Add shared attachments</button>
 <div id="attachList"></div>
 </section>
-
 <section class="card" id="send"><div class="cardhead"><div class="step">5</div><div><h3>Review &amp; send</h3><p class="hint">Long campaigns are safe here: pooled connections, automatic retries with backoff, and the app stays responsive. Missing-attachment rows are skipped and reported.</p></div></div>
 <div class="bar"><i id="barFill"></i></div><div class="eta" id="eta"></div>
 <div class="sendrow"><button class="btn send" id="sendBtn">&#9993; Send emails</button><button class="btn danger" id="stopBtn" style="display:none">&#9632; Stop</button></div>
 <label>Activity log</label><div id="log"><span class="info">AZS Mail is ready.</span></div>
 </section>
-<footer>AZS Mail 1.2.0 &mdash; crafted for professional, personalised email.</footer>
+<footer>AZS Mail 1.3.0 &mdash; crafted for professional, personalised email.</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -181,7 +176,7 @@ function toast(title,msg,type){
 function log(msg,cls){
   const box=$('log');const el=document.createElement('div');el.className=cls||'';
   el.textContent='['+new Date().toLocaleTimeString()+'] '+msg;box.appendChild(el);
-  while(box.children.length>250)box.removeChild(box.firstChild); // stay light over 2,000+ lines
+  while(box.children.length>250)box.removeChild(box.firstChild);
   box.scrollTop=box.scrollHeight;}
 function fail(title,msg){log(title+': '+msg,'err');toast(title,msg,'error');}
 function fmtSize(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB';}
