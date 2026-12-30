@@ -1,6 +1,6 @@
 {
   "name": "azs-mail",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "AZS Mail - professional SMTP and Microsoft Graph desktop app with per-row CSV attachments",
   "main": "main.js",
   "author": "AZS",
