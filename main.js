@@ -534,3 +534,113 @@ ipcMain.handle('send-graph', async (event, payload) => {
   await Promise.all(workers);
   return { sent, failed, total: recipients.length, cancelled: cancelRequested, results, via: 'Microsoft Graph', account: msAccount && msAccount.user };
 });
+
+
+// =====================================================================
+// v1.4.1 fix: EADDRINUSE on port 8765 during Microsoft sign-in.
+// The sign-in listener now (a) is reused if a sign-in is already in
+// progress instead of opening a second listener, and (b) automatically
+// falls back to another free port (8766, 8767, then an OS-assigned
+// ephemeral port) when 8765 is taken by another app or a leftover
+// process. The actual port is used in the redirect URI; Microsoft
+// Entra treats loopback redirect URIs as port-flexible when
+// http://localhost/ is registered (registering http://localhost:8765/
+// also keeps working for the normal case).
+// =====================================================================
+let msLoginPromise = null;
+function msListen(handler) {
+  const candidates = [8765, 8766, 8767, 0]; // 0 = any free port chosen by the OS
+  return new Promise((resolve, reject) => {
+    let index = 0;
+    function attempt() {
+      const server = http.createServer(handler);
+      server.once('error', err => {
+        if (err && err.code === 'EADDRINUSE' && index < candidates.length - 1) {
+          index++; attempt(); // port busy: automatically try the next free one
+        } else reject(err);
+      });
+      server.listen(candidates[index], '127.0.0.1', () => {
+        resolve({ server, port: server.address().port });
+      });
+    }
+    attempt();
+  });
+}
+async function msLoginWithFreePort(opts) {
+  const clientId = String((opts && opts.clientId) || '').trim();
+  const tenant = String((opts && opts.tenant) || 'common').trim() || 'common';
+  if (!/^[0-9a-fA-F-]{36}$/.test(clientId)) {
+    return { ok: false, message: 'Enter your Azure app registration Client ID (a GUID) first. In Azure Portal: App registrations -> New registration -> add redirect URI http://localhost/ (Mobile and desktop applications; any local port is accepted), enable public client flows, and add delegated Microsoft Graph permissions User.Read and Mail.Send.' };
+  }
+  const verifier = b64url(crypto.randomBytes(48));
+  const challenge = b64url(crypto.createHash('sha256').update(verifier).digest());
+  const state = b64url(crypto.randomBytes(16));
+  let redirectUri = MS_REDIRECT;
+  let settle;
+  const codePromise = new Promise((resolve, reject) => { settle = { resolve, reject }; });
+  const handler = (req, res) => {
+    try {
+      const url = new URL(req.url, redirectUri);
+      if (url.pathname !== '/' && !url.searchParams.get('code') && !url.searchParams.get('error')) {
+        res.writeHead(404); res.end(); return; // ignore favicon etc., keep listening
+      }
+      const err = url.searchParams.get('error');
+      const gotCode = url.searchParams.get('code');
+      const gotState = url.searchParams.get('state');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end('<html><body style="font-family:Segoe UI,Arial;text-align:center;padding:48px;background:#171208;color:#fbf7ec"><h2>AZS Mail</h2><p>' +
+        (gotCode ? 'Microsoft sign-in complete. You can close this tab and return to AZS Mail.' : 'Sign-in was not completed. Return to AZS Mail and try again.') +
+        '</p></body></html>');
+      if (err) settle.reject(new Error(url.searchParams.get('error_description') || err));
+      else if (!gotCode) settle.reject(new Error('Microsoft did not return an authorization code.'));
+      else if (gotState !== state) settle.reject(new Error('Sign-in state mismatch. Please try again.'));
+      else settle.resolve(gotCode);
+    } catch (e) { settle.reject(e); }
+  };
+  let server = null;
+  let timer = null;
+  try {
+    const listening = await msListen(handler);
+    server = listening.server;
+    redirectUri = 'http://localhost:' + listening.port + '/';
+    const authUrl = 'https://login.microsoftonline.com/' + encodeURIComponent(tenant) + '/oauth2/v2.0/authorize?' +
+      new URLSearchParams({
+        client_id: clientId, response_type: 'code', redirect_uri: redirectUri,
+        response_mode: 'query', scope: MS_SCOPES, state,
+        code_challenge: challenge, code_challenge_method: 'S256', prompt: 'select_account'
+      }).toString();
+    timer = setTimeout(() => settle.reject(new Error('Microsoft sign-in timed out after 5 minutes.')), 300000);
+    await shell.openExternal(authUrl);
+    const code = await codePromise;
+    const tok = await msTokenRequest(tenant, {
+      client_id: clientId, grant_type: 'authorization_code', code,
+      redirect_uri: redirectUri, code_verifier: verifier, scope: MS_SCOPES
+    });
+    const user = await msFetchMe(tok.access_token);
+    msAccount = {
+      clientId, tenant, user,
+      accessToken: tok.access_token, refreshToken: tok.refresh_token || '',
+      expiresAt: Date.now() + (Number(tok.expires_in) || 3600) * 1000
+    };
+    msSave();
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.focus();
+    return { ok: true, user, port: listening.port,
+      message: 'Signed in to Microsoft as ' + (user.email || user.name) + '. Sending will use Microsoft Graph - no app password or SMTP AUTH needed.' };
+  } catch (e) {
+    const friendly = (e && e.code === 'EADDRINUSE')
+      ? 'All local sign-in ports are busy. Close other apps using ports 8765-8767 and try again.'
+      : e.message;
+    return { ok: false, message: friendly };
+  } finally {
+    if (timer) clearTimeout(timer);
+    if (server) { try { server.close(); } catch (e) {} }
+  }
+}
+// Replace the original fixed-port handler with the resilient one.
+ipcMain.removeHandler('ms-login');
+ipcMain.handle('ms-login', async (_e, opts) => {
+  if (msLoginPromise) return msLoginPromise; // reuse the listener already waiting
+  msLoginPromise = msLoginWithFreePort(opts);
+  try { return await msLoginPromise; }
+  finally { msLoginPromise = null; }
+});
