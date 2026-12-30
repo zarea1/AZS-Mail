@@ -5,71 +5,86 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
 <title>AZS Mail</title>
 <style>
-:root{--ink:#f4f6ff;--muted:#a9b4dd;--line:rgba(255,255,255,.16);--card:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.045));--accent:#38bdf8;--violet:#7c5cff;--good:#34d399;--bad:#fb7185}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,Arial,sans-serif;color:var(--ink);background:radial-gradient(1000px 620px at 88% -12%,rgba(14,165,199,.5),transparent 55%),radial-gradient(900px 640px at -8% 108%,rgba(124,58,237,.55),transparent 55%),linear-gradient(145deg,#070b20,#0c1330 58%,#071827);background-attachment:fixed;min-height:100vh}
-::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
-.sidebar{position:fixed;inset:0 auto 0 0;width:264px;padding:28px 22px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,rgba(10,14,38,.72),rgba(8,12,30,.55));border-right:1px solid var(--line);backdrop-filter:blur(24px) saturate(150%)}
-.brand{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-bottom:10px}
-.logo{width:92px;height:92px;border-radius:26px;object-fit:cover;border:1px solid rgba(255,255,255,.45);box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 6px rgba(255,255,255,.06);background:rgba(255,255,255,.1)}
-.brand h1{margin:0;font-size:30px;letter-spacing:.4px;line-height:1.05}
+:root{--ink:#f5f6ff;--muted:#a3aed8;--line:rgba(255,255,255,.14);--card:linear-gradient(155deg,rgba(255,255,255,.115),rgba(255,255,255,.04));--accent:#38bdf8;--violet:#7c5cff;--good:#34d399;--bad:#fb7185;--warn:#fbbf24}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,Arial,sans-serif;font-size:13.5px;color:var(--ink);background:radial-gradient(820px 500px at 92% -10%,rgba(14,165,199,.45),transparent 55%),radial-gradient(760px 540px at -6% 110%,rgba(124,58,237,.5),transparent 55%),radial-gradient(520px 380px at 55% 118%,rgba(219,39,119,.28),transparent 55%),linear-gradient(145deg,#070b20,#0c1330 58%,#071827);background-attachment:fixed;min-height:100vh}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+.sidebar{position:fixed;inset:0 auto 0 0;width:212px;padding:18px 15px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(10,14,38,.74),rgba(8,12,30,.55));border-right:1px solid var(--line);backdrop-filter:blur(22px) saturate(150%)}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:54px;height:54px;border-radius:16px;object-fit:cover;border:1px solid rgba(255,255,255,.45);box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,.05);background:rgba(255,255,255,.1)}
+.brand h1{margin:0;font-size:21px;letter-spacing:.3px;line-height:1.1}
 .brand h1 em{font-style:normal;background:linear-gradient(90deg,#7dd3fc,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
-.version{align-self:flex-start;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.6px;color:#a7f3d0;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4)}
-.nav{margin-top:14px;display:flex;flex-direction:column;gap:4px}
-.nav a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;color:#d7defc;text-decoration:none;font-size:14px;font-weight:600;transition:.18s}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
+.version{margin:13px 0 2px;align-self:flex-start;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.6px;color:#a7f3d0;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4)}
+.nav{margin-top:12px;display:flex;flex-direction:column;gap:3px}
+.nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;color:#d7defc;text-decoration:none;font-size:13px;font-weight:600;transition:all .18s ease}
 .nav a:hover{background:rgba(255,255,255,.1);transform:translateX(3px)}
-.nav .n{width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;border-radius:8px;font-size:12px;color:#fff;background:linear-gradient(135deg,var(--violet),#0ea5c6)}
-.sidefoot{margin-top:auto;color:#7f8cc0;font-size:11.5px;line-height:1.6;border-top:1px solid var(--line);padding-top:14px}
-.main{margin-left:264px;padding:30px 34px 22px;max-width:1180px}
-.topbar{display:flex;align-items:flex-end;gap:18px;margin-bottom:20px}
-.topbar h2{margin:0;font-size:27px;letter-spacing:.2px}.topbar p{margin:5px 0 0;color:var(--muted);font-size:14px}
-.stats{margin-left:auto;display:flex;gap:10px}
-.stat{min-width:96px;padding:12px 16px;text-align:center;border-radius:16px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(18px)}
-.stat b{display:block;font-size:23px;line-height:1.1}.stat span{font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted)}
-.card{padding:24px 26px;margin-bottom:20px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 24px 55px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.28);backdrop-filter:blur(22px) saturate(150%)}
-.cardhead{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
-.step{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--violet),#0ea5c6);box-shadow:0 10px 22px rgba(80,70,229,.45)}
-.card h3{margin:2px 0 3px;font-size:18px}.hint{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.hint code{color:#bae6fd;background:rgba(56,189,248,.14);padding:1px 6px;border-radius:6px;font-size:12px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}.stats{display:none}}
-label{display:block;font-size:12px;font-weight:700;letter-spacing:.4px;color:#c9d3f8;margin:14px 0 6px}
-input,select,textarea{width:100%;padding:12px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(6,10,28,.5);color:#fff;font:inherit;font-size:14px;outline:none;transition:.18s}
-input::placeholder,textarea::placeholder{color:#7180b5}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.22);background:rgba(6,10,28,.72)}
-select option{color:#111}textarea{resize:vertical;line-height:1.6}
-.btn{border:0;cursor:pointer;padding:12px 18px;border-radius:13px;font:inherit;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(90deg,#6d4aff,#0ea5c6);box-shadow:0 12px 26px rgba(79,70,229,.38);transition:.18s}
-.btn:hover{transform:translateY(-1px);filter:brightness(1.12)}.btn:active{transform:translateY(0)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.btn.ghost{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.26);box-shadow:none}
-.btn.send{width:100%;padding:17px;font-size:16.5px;border-radius:16px;background:linear-gradient(90deg,#7c3aed,#2563eb 55%,#06b6d4)}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.chip{cursor:pointer;padding:7px 12px;border-radius:999px;border:1px solid rgba(125,211,252,.5);background:rgba(56,189,248,.13);color:#bae6fd;font-size:12.5px;font-weight:700;font-family:inherit}
-.chip:hover{background:rgba(56,189,248,.28)}
-.check{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#dbe4ff;margin-top:16px;cursor:pointer}.check input{width:auto;accent-color:var(--accent);transform:scale(1.2)}
-.drop{margin-top:16px;padding:18px;border:1.5px dashed rgba(125,211,252,.45);border-radius:18px;background:rgba(56,189,248,.06)}
-.drop b{font-size:14.5px}.drop p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
-th{text-align:left;padding:10px 12px;color:#9fb0e6;font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--line)}
-td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top;word-break:break-word}
+.nav .n{width:21px;height:21px;flex:0 0 21px;display:grid;place-items:center;border-radius:7px;font-size:11px;color:#fff;background:linear-gradient(135deg,var(--violet),#0ea5c6)}
+.sidefoot{margin-top:auto;color:#7f8cc0;font-size:10.5px;line-height:1.55;border-top:1px solid var(--line);padding-top:11px}
+.main{margin-left:212px;padding:20px 24px 14px;max-width:1080px}
+.topbar{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.topbar h2{margin:0;font-size:21px}.topbar p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.stats{margin-left:auto;display:flex;gap:8px}
+.stat{min-width:78px;padding:8px 12px;text-align:center;border-radius:13px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(16px)}
+.stat b{display:block;font-size:18px;line-height:1.15}.stat span{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.card{padding:16px 18px;margin-bottom:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 42px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.26);backdrop-filter:blur(20px) saturate(150%);transition:transform .2s ease,border-color .2s ease}
+.card:hover{border-color:rgba(255,255,255,.26)}
+.cardhead{display:flex;gap:11px;align-items:flex-start}
+.step{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:10px;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--violet),#0ea5c6);box-shadow:0 8px 18px rgba(80,70,229,.45)}
+.card h3{margin:1px 0 2px;font-size:15.5px}.hint{margin:0;color:var(--muted);font-size:12.5px;line-height:1.55}.hint code{color:#bae6fd;background:rgba(56,189,248,.14);padding:0 5px;border-radius:5px;font-size:11.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:11px}@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}.stats{display:none}}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;color:#c9d3f8;margin:11px 0 4px}
+input,select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(6,10,28,.5);color:#fff;font:inherit;font-size:13px;outline:none;transition:all .18s ease}
+input::placeholder,textarea::placeholder{color:#6d7cb0}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.2);background:rgba(6,10,28,.72)}
+select option{color:#111}textarea{resize:vertical;line-height:1.55}
+.btn{border:0;cursor:pointer;padding:9px 15px;border-radius:11px;font:inherit;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(90deg,#6d4aff,#0ea5c6);box-shadow:0 9px 20px rgba(79,70,229,.36);transition:all .18s ease}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.12)}.btn:active{transform:translateY(0) scale(.99)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.ghost{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.25);box-shadow:none}
+.btn.danger{background:linear-gradient(90deg,#e11d48,#f97316);box-shadow:0 9px 20px rgba(225,29,72,.35)}
+.btn.send{flex:1;padding:13px;font-size:15px;border-radius:13px;background:linear-gradient(90deg,#7c3aed,#2563eb 55%,#06b6d4)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sendrow{display:flex;gap:9px;align-items:stretch}
+.chip{cursor:pointer;padding:5px 10px;border-radius:999px;border:1px solid rgba(125,211,252,.5);background:rgba(56,189,248,.13);color:#bae6fd;font-size:12px;font-weight:700;font-family:inherit;transition:all .15s ease}
+.chip:hover{background:rgba(56,189,248,.28);transform:translateY(-1px)}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:#dbe4ff;margin-top:12px;cursor:pointer}.check input{width:auto;accent-color:var(--accent);transform:scale(1.15)}
+.drop{margin-top:12px;padding:13px 15px;border:1.5px dashed rgba(125,211,252,.42);border-radius:14px;background:rgba(56,189,248,.06)}
+.drop b{font-size:13.5px}.drop p{margin:3px 0 0;color:var(--muted);font-size:12.5px;line-height:1.55}
+.tip{margin-top:12px;padding:11px 14px;border-radius:12px;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.35);color:#fde68a;font-size:12.5px;line-height:1.6;display:none}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}
+th{text-align:left;padding:7px 9px;color:#9fb0e6;font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;border-bottom:1px solid var(--line)}
+td{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top;word-break:break-word}
 tr:hover td{background:rgba(255,255,255,.04)}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .pill.ok{color:#a7f3d0;background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.45)}
 .pill.bad{color:#fecdd3;background:rgba(251,113,133,.15);border:1px solid rgba(251,113,133,.5)}
 .pill.none{color:#c7d2fe;background:rgba(148,163,255,.13);border:1px solid rgba(148,163,255,.35)}
-.summary{margin-top:14px;padding:13px 16px;border-radius:14px;background:rgba(6,10,28,.45);border:1px solid var(--line);font-size:13.5px;line-height:1.65}
-.file{display:flex;align-items:center;gap:10px;padding:10px 13px;margin-top:9px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:13.5px}.file small{color:var(--muted)}.file button{margin-left:auto;background:none;border:0;color:#fda4af;cursor:pointer;font-size:15px}
-.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:16px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--good),#22d3ee);border-radius:99px;transition:width .3s}
-#log{height:170px;overflow:auto;margin-top:8px;background:rgba(3,6,20,.6);border:1px solid var(--line);border-radius:15px;padding:13px 15px;font-family:Consolas,'Cascadia Mono',monospace;font-size:12.5px;line-height:1.75;white-space:pre-wrap}
+.summary{margin-top:11px;padding:10px 13px;border-radius:12px;background:rgba(6,10,28,.45);border:1px solid var(--line);font-size:12.5px;line-height:1.6}
+.file{display:flex;align-items:center;gap:9px;padding:8px 11px;margin-top:7px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:12.5px}.file small{color:var(--muted)}.file button{margin-left:auto;background:none;border:0;color:#fda4af;cursor:pointer;font-size:14px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:12px 0 8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--good),#22d3ee);border-radius:99px;transition:width .35s ease}
+.eta{color:var(--muted);font-size:12px;min-height:16px;margin-bottom:10px}
+#log{height:140px;overflow:auto;margin-top:6px;background:rgba(3,6,20,.6);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:Consolas,'Cascadia Mono',monospace;font-size:12px;line-height:1.65;white-space:pre-wrap}
 .ok{color:#6ee7b7}.err{color:#fda4af}.info{color:#93c5fd}
-footer{color:#7f8cc0;font-size:12px;text-align:center;padding:6px 0 12px}
+footer{color:#7f8cc0;font-size:11.5px;text-align:center;padding:4px 0 10px}
+/* On-screen notifications */
+#toasts{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:9px;width:360px;max-width:calc(100vw - 32px)}
+.toast{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;color:#fff;font-size:13px;line-height:1.5;background:rgba(13,18,44,.88);border:1px solid rgba(255,255,255,.24);box-shadow:0 18px 44px rgba(0,0,0,.5);backdrop-filter:blur(18px) saturate(160%);animation:toastIn .32s cubic-bezier(.2,.9,.25,1.15);cursor:pointer}
+.toast.hide{opacity:0;transform:translateX(24px);transition:all .3s ease}
+.toast .ic{flex:0 0 26px;width:26px;height:26px;display:grid;place-items:center;border-radius:9px;font-size:14px;font-weight:800}
+.toast.error{border-color:rgba(251,113,133,.65)}.toast.error .ic{background:rgba(251,113,133,.25);color:#fecdd3}
+.toast.success{border-color:rgba(52,211,153,.6)}.toast.success .ic{background:rgba(52,211,153,.25);color:#a7f3d0}
+.toast.info{border-color:rgba(56,189,248,.6)}.toast.info .ic{background:rgba(56,189,248,.25);color:#bae6fd}
+.toast.warn{border-color:rgba(251,191,36,.6)}.toast.warn .ic{background:rgba(251,191,36,.25);color:#fde68a}
+.toast b{display:block;font-size:13px;margin-bottom:1px}
+@keyframes toastIn{from{opacity:0;transform:translateX(34px) scale(.97)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div id="toasts"></div>
 <aside class="sidebar">
-<div class="brand">
-<img class="logo" src="../assets/logo.png" alt="AZS logo" onerror="this.style.display='none'">
-<h1>AZS <em>Mail</em></h1>
-<p>Personalised email, sent beautifully &mdash; with the right attachment for every person.</p>
-<span class="version">VERSION 1.1.0</span>
-</div>
+<div class="brand"><img class="logo" src="../assets/logo.png" alt="AZS logo" onerror="this.style.display='none'">
+<div><h1>AZS <em>Mail</em></h1><p>Personalised email, sent beautifully.</p></div></div>
+<span class="version">VERSION 1.2.0</span>
 <nav class="nav">
 <a href="#smtp"><span class="n">1</span>SMTP server</a>
 <a href="#people"><span class="n">2</span>Recipients &amp; CSV</a>
@@ -77,10 +92,10 @@ footer{color:#7f8cc0;font-size:12px;text-align:center;padding:6px 0 12px}
 <a href="#files"><span class="n">4</span>Attachments</a>
 <a href="#send"><span class="n">5</span>Review &amp; send</a>
 </nav>
-<div class="sidefoot">Your password stays on this computer and is never saved.<br><br>AZS Mail &copy; AZS</div>
+<div class="sidefoot">Built for long campaigns &mdash; up to 2,000+ messages with automatic retries. Your password is never saved.<br><br>AZS Mail &copy; AZS</div>
 </aside>
 <div class="main">
-<div class="topbar"><div><h2>Compose campaign</h2><p>Five calm steps. Each CSV row can carry its own attachment.</p></div>
+<div class="topbar"><div><h2>Compose campaign</h2><p>Five calm steps. Every person gets their own file.</p></div>
 <div class="stats">
 <div class="stat"><b id="stTotal">0</b><span>Recipients</span></div>
 <div class="stat"><b id="stReady">0</b><span>Files ready</span></div>
@@ -88,54 +103,90 @@ footer{color:#7f8cc0;font-size:12px;text-align:center;padding:6px 0 12px}
 <div class="stat"><b id="stFailed">0</b><span>Failed</span></div>
 </div></div>
 
-<section class="card" id="smtp"><div class="cardhead"><div class="step">1</div><div><h3>SMTP server</h3><p class="hint">Choose your provider, or enter your own server. Gmail and Outlook need an <b>app password</b>.</p></div></div>
+<section class="card" id="smtp"><div class="cardhead"><div class="step">1</div><div><h3>SMTP server</h3><p class="hint">Pick Gmail or Outlook and AZS Mail tunes itself &mdash; or type your address and it will recognise your provider.</p></div></div>
 <label>Provider</label><select id="preset"><option value="custom">Custom server</option><option value="gmail">Gmail</option><option value="outlook">Outlook / Microsoft 365</option><option value="yahoo">Yahoo Mail</option><option value="zoho">Zoho Mail</option></select>
+<div class="tip" id="providerTip"></div>
 <div class="grid3"><div><label>SMTP host</label><input id="host" placeholder="smtp.example.com"></div><div><label>Port</label><input id="port" type="number" value="587"></div><div><label>Security</label><select id="secure"><option value="starttls">STARTTLS</option><option value="ssl">SSL / TLS</option></select></div></div>
-<div class="grid2"><div><label>Username / email</label><input id="user" placeholder="you@example.com"></div><div><label>Password / app password</label><input id="pass" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"></div></div>
-<div class="grid2"><div><label>Sender name</label><input id="fromName" placeholder="AZS Team"></div><div><label>From email</label><input id="from" placeholder="you@example.com"></div></div>
-<div class="grid2"><div><label>Reply-To (optional)</label><input id="replyTo" placeholder="support@example.com"></div><div><label>Pause between emails (ms)</label><input id="delay" type="number" value="800" min="0"></div></div>
+<div class="grid2"><div><label>Username / email</label><input id="user" placeholder="you@gmail.com"></div><div><label>Password / app password</label><input id="pass" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"></div></div>
+<div class="grid2"><div><label>Sender name</label><input id="fromName" placeholder="AZS Team"></div><div><label>From email</label><input id="from" placeholder="Same as username"></div></div>
+<div class="grid2"><div><label>Reply-To (optional)</label><input id="replyTo" placeholder="support@example.com"></div><div><label>Pause between emails (ms)</label><input id="delay" type="number" value="300" min="0"></div></div>
 <div class="btns"><button class="btn ghost" id="testBtn">Test connection</button></div>
 </section>
 
-<section class="card" id="people"><div class="cardhead"><div class="step">2</div><div><h3>Recipients &amp; CSV</h3><p class="hint">Your CSV needs an <code>email</code> column. Add an <code>Attachment</code> column and <b>every row sends its own file</b> &mdash; a file name, a relative path, a full path, or several files separated by <code>;</code>. Any other column (name, company, city&hellip;) becomes a placeholder.</p></div></div>
-<div class="drop"><b>Start with your spreadsheet</b><p>Files named in the Attachment column are looked for next to the CSV file first. If they live elsewhere, choose their folder in step 4 and AZS Mail will match them by name.</p>
-<div class="btns"><button class="btn" id="csvBtn">&#128194; Load CSV file</button><button class="btn ghost" id="sampleBtn">Download sample CSV</button><button class="btn ghost" id="clearCsvBtn">Clear CSV</button></div></div>
+<section class="card" id="people"><div class="cardhead"><div class="step">2</div><div><h3>Recipients &amp; CSV</h3><p class="hint">Needs an <code>email</code> column. Add <code>Attachment</code> and <b>each row sends its own file</b> (name, relative or full path, or several separated by <code>;</code>). Other columns become placeholders. Comfortably handles 2,000+ rows.</p></div></div>
+<div class="drop"><b>Start with your spreadsheet</b><p>Attachment files are looked for next to the CSV first; if they live elsewhere, choose their folder in step 4.</p>
+<div class="btns"><button class="btn" id="csvBtn">&#128194; Load CSV file</button><button class="btn ghost" id="sampleBtn">Sample CSV</button><button class="btn ghost" id="clearCsvBtn">Clear</button></div></div>
 <div class="summary" id="csvInfo">No CSV loaded yet &mdash; manual recipients below will be used.</div>
-<div id="previewWrap" style="display:none;overflow:auto;max-height:340px"><table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Attachment (this row)</th><th>Status</th></tr></thead><tbody id="previewBody"></tbody></table></div>
-<label>Or type recipients manually (one per line)</label><textarea id="manual" rows="4" placeholder="sara@example.com&#10;Omar Ali &lt;omar@example.com&gt;"></textarea>
+<div id="previewWrap" style="display:none;overflow:auto;max-height:300px"><table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Attachment (this row)</th><th>Status</th></tr></thead><tbody id="previewBody"></tbody></table></div>
+<label>Or type recipients manually (one per line)</label><textarea id="manual" rows="3" placeholder="sara@example.com&#10;Omar Ali &lt;omar@example.com&gt;"></textarea>
 <div class="grid2"><div><label>CC (optional)</label><input id="cc" placeholder="cc@example.com"></div><div><label>BCC (optional)</label><input id="bcc" placeholder="bcc@example.com"></div></div>
 </section>
 
-<section class="card" id="message"><div class="cardhead"><div class="step">3</div><div><h3>Message</h3><p class="hint">Personalise the subject and body with placeholders from your CSV columns. Click to insert into the message:</p></div></div>
-<div class="btns" style="margin-top:12px"><button class="chip" data-ph="{{name}}">{{name}}</button><button class="chip" data-ph="{{email}}">{{email}}</button><button class="chip" data-ph="{{company}}">{{company}}</button><button class="chip" data-ph="{{city}}">{{city}}</button></div>
+<section class="card" id="message"><div class="cardhead"><div class="step">3</div><div><h3>Message</h3><p class="hint">Personalise with CSV placeholders &mdash; click to insert:</p></div></div>
+<div class="btns" style="margin-top:10px"><button class="chip" data-ph="{{name}}">{{name}}</button><button class="chip" data-ph="{{email}}">{{email}}</button><button class="chip" data-ph="{{company}}">{{company}}</button><button class="chip" data-ph="{{city}}">{{city}}</button></div>
 <label>Subject</label><input id="subject" placeholder="Hello {{name}}, your document is attached">
-<label>Message body</label><textarea id="body" rows="10" placeholder="Hello {{name}},&#10;&#10;Please find your personal document attached.&#10;&#10;Best regards,&#10;AZS Team"></textarea>
+<label>Message body</label><textarea id="body" rows="8" placeholder="Hello {{name}},&#10;&#10;Please find your personal document attached.&#10;&#10;Best regards,&#10;AZS Team"></textarea>
 <label class="check"><input type="checkbox" id="isHtml"> Body is HTML</label>
 </section>
 
-<section class="card" id="files"><div class="cardhead"><div class="step">4</div><div><h3>Attachments</h3><p class="hint"><b>Per-row files</b> come from the CSV <code>Attachment</code> column. <b>Shared files</b> below are added to every email as well.</p></div></div>
-<div class="drop"><b>Where are the per-row files?</b><p id="folderInfo">Not chosen &mdash; AZS Mail will look next to your CSV file (and in an <code>attachments</code> folder beside it).</p>
+<section class="card" id="files"><div class="cardhead"><div class="step">4</div><div><h3>Attachments</h3><p class="hint"><b>Per-row files</b> come from the CSV <code>Attachment</code> column. <b>Shared files</b> are added to every email too.</p></div></div>
+<div class="drop"><b>Where are the per-row files?</b><p id="folderInfo">Not chosen &mdash; AZS Mail will look next to your CSV (and in an <code>attachments</code> folder beside it).</p>
 <div class="btns"><button class="btn" id="folderBtn">&#128193; Choose attachments folder</button><button class="btn ghost" id="recheckBtn">Re-check files</button></div></div>
-<div class="summary" id="attachSummary">Load a CSV to see each row's attachment status here and in the preview table.</div>
+<div class="summary" id="attachSummary">Load a CSV to see each row's attachment status.</div>
 <label>Shared attachments (sent to everyone)</label>
 <button class="btn ghost" id="attachBtn">&#128206; Add shared attachments</button>
 <div id="attachList"></div>
 </section>
 
-<section class="card" id="send"><div class="cardhead"><div class="step">5</div><div><h3>Review &amp; send</h3><p class="hint">Rows whose attachment cannot be found are skipped and reported &mdash; nobody receives the wrong file, and nobody receives a missing one silently.</p></div></div>
-<div class="bar"><i id="barFill"></i></div>
-<button class="btn send" id="sendBtn">&#9993; Send emails</button>
+<section class="card" id="send"><div class="cardhead"><div class="step">5</div><div><h3>Review &amp; send</h3><p class="hint">Long campaigns are safe here: pooled connections, automatic retries with backoff, and the app stays responsive. Missing-attachment rows are skipped and reported.</p></div></div>
+<div class="bar"><i id="barFill"></i></div><div class="eta" id="eta"></div>
+<div class="sendrow"><button class="btn send" id="sendBtn">&#9993; Send emails</button><button class="btn danger" id="stopBtn" style="display:none">&#9632; Stop</button></div>
 <label>Activity log</label><div id="log"><span class="info">AZS Mail is ready.</span></div>
 </section>
-<footer>AZS Mail 1.1.0 &mdash; crafted for professional, personalised email.</footer>
+<footer>AZS Mail 1.2.0 &mdash; crafted for professional, personalised email.</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-let csvRecipients=null,csvDir='',csvName='',folder=null,attachments=[],validation=[];
+let csvRecipients=null,csvDir='',csvName='',folder=null,attachments=[],validation=[],failToasts=0,sending=false;
 const presets={gmail:['smtp.gmail.com',587,'starttls'],outlook:['smtp.office365.com',587,'starttls'],yahoo:['smtp.mail.yahoo.com',465,'ssl'],zoho:['smtp.zoho.com',465,'ssl']};
-$('preset').onchange=e=>{const p=presets[e.target.value];if(p){$('host').value=p[0];$('port').value=p[1];$('secure').value=p[2];save();}};
-function log(msg,cls){const el=document.createElement('div');el.className=cls||'';el.textContent='['+new Date().toLocaleTimeString()+'] '+msg;$('log').appendChild(el);$('log').scrollTop=$('log').scrollHeight;}
+const tips={
+ gmail:'<b>Gmail tip:</b> use a 16-character <b>App Password</b> (Google Account &rarr; Security &rarr; App passwords), not your normal password &mdash; spaces are removed automatically. Keep the From address the same as your Gmail address. Sending is paced gently (about 90/min) to respect Gmail limits; a standard account allows roughly 500 recipients/day, Google Workspace up to 2,000/day.',
+ outlook:'<b>Outlook tip:</b> STARTTLS on port 587 is set for you. If two-step verification is on, use an <b>app password</b>; for Microsoft 365, SMTP AUTH must be enabled for the mailbox. Sending is paced (about 45/min, 2 connections) to respect Microsoft throttling on long campaigns.',
+ yahoo:'<b>Yahoo tip:</b> generate an <b>app password</b> in Yahoo Account Security and use it here.',
+ zoho:'<b>Zoho tip:</b> if two-factor authentication is on, use an <b>application-specific password</b>.'};
+function showTip(){const t=tips[$('preset').value];$('providerTip').style.display=t?'block':'none';$('providerTip').innerHTML=t||'';}
+$('preset').onchange=e=>{const p=presets[e.target.value];if(p){$('host').value=p[0];$('port').value=p[1];$('secure').value=p[2];}showTip();save();};
+$('user').addEventListener('change',()=>{
+  const u=$('user').value.trim().toLowerCase();
+  if(!$('from').value.trim())$('from').value=$('user').value.trim();
+  let detected=null;
+  if(/@(gmail|googlemail)\.com$/.test(u))detected='gmail';
+  else if(/@(outlook|hotmail|live|msn)\./.test(u))detected='outlook';
+  else if(/@yahoo\./.test(u))detected='yahoo';
+  else if(/@zoho\./.test(u))detected='zoho';
+  if(detected&&$('preset').value!==detected){$('preset').value=detected;$('preset').onchange({target:$('preset')});
+    toast('Provider recognised','Set up for '+(detected==='gmail'?'Gmail':detected==='outlook'?'Outlook / Microsoft 365':detected)+' automatically.','info');}
+  save();});
+function toast(title,msg,type){
+  const box=$('toasts');
+  while(box.children.length>=4)box.removeChild(box.firstChild);
+  const icons={error:'!',success:'\u2713',info:'i',warn:'!'};
+  const el=document.createElement('div');el.className='toast '+(type||'info');
+  el.innerHTML='<div class="ic">'+(icons[type]||'i')+'</div><div><b></b><span></span></div>';
+  el.querySelector('b').textContent=title;el.querySelector('span').textContent=msg;
+  const dismiss=()=>{el.classList.add('hide');setTimeout(()=>el.remove(),320);};
+  el.onclick=dismiss;box.appendChild(el);
+  setTimeout(dismiss,type==='error'?9000:5500);
+}
+function log(msg,cls){
+  const box=$('log');const el=document.createElement('div');el.className=cls||'';
+  el.textContent='['+new Date().toLocaleTimeString()+'] '+msg;box.appendChild(el);
+  while(box.children.length>250)box.removeChild(box.firstChild); // stay light over 2,000+ lines
+  box.scrollTop=box.scrollHeight;}
+function fail(title,msg){log(title+': '+msg,'err');toast(title,msg,'error');}
 function fmtSize(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB';}
+function fmtTime(ms){if(!ms||ms<1000)return 'a few seconds';const s=Math.round(ms/1000);
+  if(s<60)return s+'s';const m=Math.floor(s/60);return m+'m '+(s%60)+'s';}
 function splitSpecs(v){return String(v||'').split(/[;|]/).map(s=>s.trim().replace(/^["']|["']$/g,'')).filter(Boolean);}
 function parseCsv(text){
   const rows=[];let row=[],cell='',q=false;
@@ -177,44 +228,56 @@ async function validate(){
   const ready=withAtt.filter(v=>!v.missing.length).length;
   const missing=withAtt.length-ready;
   $('attachSummary').innerHTML=withAtt.length
-    ?('<b>'+ready+' of '+withAtt.length+'</b> rows have their attachment ready.'+(missing?' <span class="err"><b>'+missing+' missing</b> &mdash; check the file names, or choose the folder that contains them above.</span>':' <span class="ok">Every row will receive its own file.</span>'))
-    :'This CSV has no Attachment column values, so only shared attachments will be sent.';
+    ?('<b>'+ready+' of '+withAtt.length+'</b> rows have their attachment ready.'+(missing?' <span class="err"><b>'+missing+' missing</b> &mdash; check the file names, or choose their folder above.</span>':' <span class="ok">Every row will receive its own file.</span>'))
+    :'This CSV has no Attachment values, so only shared attachments will be sent.';
+  return missing;
 }
 function renderPreview(){
   const list=csvRecipients||[];
   $('previewWrap').style.display=list.length?'block':'none';
   const tb=$('previewBody');tb.innerHTML='';
+  const frag=document.createDocumentFragment();
   list.slice(0,200).forEach((r,i)=>{
-    const v=validation[i]||{specs:r.attachmentSpecs,missing:[],resolved:[]};
+    const v=validation[i]||{specs:r.attachmentSpecs,missing:[]};
     const tr=document.createElement('tr');
     const status=!v.specs.length?'<span class="pill none">No file</span>'
       :v.missing.length?'<span class="pill bad">Missing</span>':'<span class="pill ok">Ready</span>';
     [String(i+1),r.name||'-',r.email,v.specs.length?v.specs.join(' ; '):'-'].forEach(t=>{
       const td=document.createElement('td');td.textContent=t;tr.appendChild(td);});
     const td=document.createElement('td');td.innerHTML=status;tr.appendChild(td);
-    tb.appendChild(tr);});
+    frag.appendChild(tr);});
   if(list.length>200){const tr=document.createElement('tr');
-    tr.innerHTML='<td colspan="5">Showing first 200 of '+list.length+' rows.</td>';tb.appendChild(tr);}
+    tr.innerHTML='<td colspan="5">Showing first 200 of '+list.length+' rows &mdash; all of them will be sent.</td>';frag.appendChild(tr);}
+  tb.appendChild(frag);
 }
 $('manual').oninput=refresh;
-$('csvBtn').onclick=async()=>{const f=await window.azs.pickCsv();if(!f)return;
+$('csvBtn').onclick=async()=>{try{const f=await window.azs.pickCsv();if(!f)return;
   csvRecipients=parseCsv(f.text);csvDir=f.dir||'';csvName=f.name;
   const withAtt=csvRecipients.filter(r=>r.attachmentSpecs.length).length;
   $('csvInfo').innerHTML=csvRecipients.length
     ?('Loaded <b>'+csvRecipients.length+'</b> recipients from <b>'+csvName+'</b> &mdash; <b>'+withAtt+'</b> rows name their own attachment.')
     :('No valid email rows found in '+csvName+'.');
   log('CSV: '+csvRecipients.length+' recipients, '+withAtt+' with per-row attachments, from '+csvName,csvRecipients.length?'ok':'err');
-  await validate();};
+  if(csvRecipients.length)toast('CSV loaded',csvRecipients.length+' recipients, '+withAtt+' with their own attachment.','success');
+  else toast('No recipients found','Check that the CSV has an email column.','error');
+  const missing=await validate();
+  if(missing)toast('Some attachments are missing',missing+' row(s) could not find their file. Choose the attachments folder in step 4.','warn');
+ }catch(e){fail('Could not load CSV',e.message);}};
 $('clearCsvBtn').onclick=async()=>{csvRecipients=null;csvDir='';validation=[];
   $('csvInfo').textContent='No CSV loaded - manual recipients will be used.';
   $('attachSummary').textContent='Load a CSV to see each row attachment status.';renderPreview();refresh();};
 $('sampleBtn').onclick=()=>{const csv='name,email,company,city,Attachment\nSara Ahmed,sara@example.com,Acme Ltd,Cairo,invoice-sara.pdf\nOmar Ali,omar@example.com,Globex,Dubai,invoice-omar.pdf\nLina Samy,lina@example.com,Initech,Alexandria,certificate-lina.pdf\n';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='azs-recipients-sample.csv';a.click();
-  log('Sample CSV downloaded. Put invoice-sara.pdf etc. next to the CSV, or choose their folder in step 4.','info');};
-$('folderBtn').onclick=async()=>{const f=await window.azs.pickFolder();if(!f)return;
+  toast('Sample CSV downloaded','Put invoice-sara.pdf etc. next to the CSV, or choose their folder in step 4.','info');};
+$('folderBtn').onclick=async()=>{try{const f=await window.azs.pickFolder();if(!f)return;
   folder=f;$('folderInfo').innerHTML='Looking in <b>'+f.dir+'</b> ('+f.files.length+' files found, including sub-folders).';
-  log('Attachments folder: '+f.dir+' ('+f.files.length+' files)','info');await validate();};
-$('recheckBtn').onclick=async()=>{await validate();log('Attachment check refreshed.','info');};
+  log('Attachments folder: '+f.dir+' ('+f.files.length+' files)','info');
+  const missing=await validate();
+  toast(missing?'Folder chosen, some files still missing':'Attachments folder ready',
+    f.files.length+' files found in '+f.name+(missing?'; '+missing+' row(s) still missing.':'.'),missing?'warn':'success');
+ }catch(e){fail('Could not open folder',e.message);}};
+$('recheckBtn').onclick=async()=>{const missing=await validate();
+  toast('Files re-checked',missing?missing+' attachment(s) still missing.':'Everything is ready.','info');};
 $('attachBtn').onclick=async()=>{const files=await window.azs.pickAttachments();
   files.forEach(f=>{if(!attachments.some(a=>a.path===f.path))attachments.push(f);});renderFiles();};
 function renderFiles(){$('attachList').innerHTML='';
@@ -225,38 +288,56 @@ function renderFiles(){$('attachList').innerHTML='';
     b.onclick=()=>{attachments.splice(i,1);renderFiles();};d.appendChild(b);$('attachList').appendChild(d);});}
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const t=$('body');
   t.setRangeText(c.dataset.ph,t.selectionStart,t.selectionEnd,'end');t.focus();});
-function config(){return{host:$('host').value.trim(),port:Number($('port').value)||587,
+function config(){return{provider:$('preset').value,host:$('host').value.trim(),port:Number($('port').value)||587,
   secure:$('secure').value==='ssl',user:$('user').value.trim(),pass:$('pass').value,
   fromName:$('fromName').value.trim(),from:$('from').value.trim()||$('user').value.trim(),
   replyTo:$('replyTo').value.trim(),cc:$('cc').value.trim(),bcc:$('bcc').value.trim()};}
-$('testBtn').onclick=async()=>{log('Testing SMTP connection...','info');
-  const r=await window.azs.testConnection(config());log(r.message,r.ok?'ok':'err');};
-window.azs.onProgress(p=>{$('barFill').style.width=Math.round(p.index/p.total*100)+'%';
+$('testBtn').onclick=async()=>{log('Testing connection...','info');
+  try{const r=await window.azs.testConnection(config());
+    log(r.message,r.ok?'ok':'err');
+    toast(r.ok?'Connection verified':'Connection failed',r.message,r.ok?'success':'error');}
+  catch(e){fail('Connection failed',e.message);}};
+window.azs.onProgress(p=>{
+  $('barFill').style.width=Math.round(p.index/p.total*100)+'%';
   $('stSent').textContent=p.sent;$('stFailed').textContent=p.failed;
+  $('eta').textContent=p.index+' of '+p.total+' processed \u00b7 '+p.sent+' sent \u00b7 '+p.failed+' failed'+(p.index<p.total?' \u00b7 about '+fmtTime(p.etaMs)+' left':'');
   const att=p.attachments&&p.attachments.length?' [attached: '+p.attachments.join(', ')+']':'';
-  log((p.ok?'Sent to ':'FAILED ')+p.email+att+(p.error?' - '+p.error:'')+' ('+p.index+'/'+p.total+')',p.ok?'ok':'err');});
+  log((p.ok?'Sent to ':'FAILED ')+p.email+att+(p.error?' - '+p.error:'')+' ('+p.index+'/'+p.total+')',p.ok?'ok':'err');
+  if(!p.ok&&failToasts<3){failToasts++;toast('Could not send to '+p.email,p.error||'Unknown error','error');}
+  else if(p.index%500===0&&p.index<p.total)toast('Still going strong',p.index+' of '+p.total+' processed, '+p.sent+' sent so far.','info');
+});
+$('stopBtn').onclick=async()=>{await window.azs.cancelSend();
+  toast('Stopping','Finishing the emails already in progress, then stopping.','warn');
+  log('Stop requested by user.','err');};
 $('sendBtn').onclick=async()=>{
+  if(sending)return;
   const list=recipients(),cfg=config();
-  if(!cfg.host||!cfg.from)return log('Please enter the SMTP host and sender email.','err');
-  if(!list.length)return log('No valid recipients. Load a CSV or type addresses manually.','err');
-  if(!$('subject').value.trim()||!$('body').value.trim())return log('Please write a subject and a message body.','err');
-  if(csvRecipients&&csvRecipients.length){await validate();
-    const missing=validation.filter(v=>v.missing.length);
-    if(missing.length&&!confirm(missing.length+' row(s) have a missing attachment and will be skipped. Continue sending to the rest?'))
-      return log('Send cancelled - fix the missing attachments first.','err');}
-  $('sendBtn').disabled=true;$('stSent').textContent='0';$('stFailed').textContent='0';$('barFill').style.width='0';
+  if(!cfg.host||!cfg.from)return fail('Missing server details','Enter the SMTP host and sender email in step 1.');
+  if(!cfg.pass)return fail('Missing password','Enter your password or app password in step 1.');
+  if(!list.length)return fail('No recipients','Load a CSV or type addresses manually in step 2.');
+  if(!$('subject').value.trim()||!$('body').value.trim())return fail('Message is empty','Write a subject and a message body in step 3.');
+  if(csvRecipients&&csvRecipients.length){const missing=await validate();
+    if(missing&&!confirm(missing+' row(s) have a missing attachment and will be skipped. Continue sending to the rest?'))
+      return toast('Send cancelled','Fix the missing attachments first, then send again.','warn');}
+  sending=true;failToasts=0;
+  $('sendBtn').disabled=true;$('stopBtn').style.display='';
+  $('stSent').textContent='0';$('stFailed').textContent='0';$('barFill').style.width='0';$('eta').textContent='';
   log('Sending to '+list.length+' recipient(s); per-row files from the Attachment column plus '+attachments.length+' shared file(s)...','info');
+  toast('Campaign started','Sending to '+list.length+' recipient(s). You can keep using the app; press Stop any time.','info');
   try{const r=await window.azs.sendMail({config:cfg,recipients:list,subject:$('subject').value,
     body:$('body').value,isHtml:$('isHtml').checked,attachments,delayMs:Number($('delay').value)||0,
     csvDir,folderDir:folder?folder.dir:'',folderFiles:folder?folder.files:[]});
-    log('Finished: '+r.sent+' sent, '+r.failed+' failed, '+r.total+' total.',r.failed?'err':'ok');}
-  catch(e){log('Send error: '+e.message,'err');}
-  $('sendBtn').disabled=false;};
+    const msg=r.sent+' sent, '+r.failed+' failed, '+r.total+' total'+(r.cancelled?' (stopped by you)':'')+'.';
+    log('Finished: '+msg,r.failed?'err':'ok');
+    toast(r.cancelled?'Campaign stopped':(r.failed?'Campaign finished with some failures':'Campaign complete'),msg,r.failed?'warn':'success');
+  }catch(e){fail('Send error',e.message);}
+  sending=false;$('sendBtn').disabled=false;$('stopBtn').style.display='none';};
 const savedFields=['preset','host','port','secure','user','fromName','from','replyTo','cc','bcc','delay','subject'];
 function save(){const o={};savedFields.forEach(id=>o[id]=$(id).value);localStorage.setItem('azs-mail',JSON.stringify(o));}
 savedFields.forEach(id=>$(id).addEventListener('change',save));
 try{const o=JSON.parse(localStorage.getItem('azs-mail')||'{}');savedFields.forEach(id=>{if(o[id])$(id).value=o[id];});}catch(e){}
-refresh();
+showTip();refresh();
+window.addEventListener('error',e=>toast('Something went wrong',String(e.message||e.error||'Unexpected error'),'error'));
 </script>
 </body>
 </html>
