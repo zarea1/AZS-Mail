@@ -20,7 +20,13 @@ jobs:
         with:
           node-version: 20
 
-      - name: Adopt the new glossy AZS icon everywhere
+      - name: Review and test the whole codebase
+        run: |
+          node --check main.js
+          node --check preload.js
+          node test/smoke.js
+
+      - name: Adopt the glossy AZS icon everywhere
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force assets, build | Out-Null
@@ -33,16 +39,12 @@ jobs:
             curl.exe -L -A $headers['User-Agent'] -e $headers['Referer'] $iconUrl -o source-icon.png
           }
           if (-not (Test-Path source-icon.png) -or (Get-Item source-icon.png).Length -lt 10000) {
-            throw 'New AZS icon could not be downloaded'
+            throw 'AZS icon could not be downloaded'
           }
-          Write-Host "New AZS icon downloaded: $((Get-Item source-icon.png).Length) bytes"
+          Write-Host "AZS icon downloaded: $((Get-Item source-icon.png).Length) bytes"
           python -m pip install --quiet pillow
           @'
           from PIL import Image, ImageDraw
-          # The new glossy AZS icon (silver envelope + paper plane, AZS,
-          # electric-blue swoosh on a dark squircle) becomes THE icon:
-          # in-app logo, window icon, installer/uninstaller icon and
-          # desktop/Start-menu shortcut icon all use it.
           img = Image.open('source-icon.png').convert('RGBA')
           side = min(img.size)
           img = img.crop(((img.width-side)//2, (img.height-side)//2,
@@ -58,17 +60,12 @@ jobs:
           icon.resize((512, 512), Image.LANCZOS).save('assets/icon-512.png')
           icon.resize((256, 256), Image.LANCZOS).save('build/icon.ico',
               sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])
-          print('New AZS icon adopted for app, installer and shortcuts')
+          print('AZS icon adopted for app, installer and shortcuts')
           '@ | Set-Content make_icon.py
           python make_icon.py
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-
-      - name: Check source syntax
-        run: |
-          node --check main.js
-          node --check preload.js
 
       - name: Build Windows installer EXE
         env:
@@ -89,9 +86,9 @@ jobs:
       - name: Publish installer to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.0
-          name: AZS Mail v1.3.0
+          tag_name: v1.4.0
+          name: AZS Mail v1.4.0
           body: |
-            AZS Mail 1.3.0 for Windows. Download AZS-Mail-Setup-1.3.0.exe below and run it to install.
-            New in 1.3.0: the new glossy AZS icon is adopted everywhere (app window, in-app logo, installer, uninstaller and desktop/Start-menu shortcuts), and the whole interface now wears the Education Development Fund emblem colours - gold, red, black and white. Gmail/Outlook tuning, on-screen notifications, 2,000+ message resilience and per-row CSV attachments are all included.
+            AZS Mail 1.4.0 for Windows. Download AZS-Mail-Setup-1.4.0.exe below and run it to install.
+            New in 1.4.0: Microsoft OAuth2 sign-in inside AZS Mail and sending through Microsoft Graph from personal Outlook and Microsoft 365 accounts such as @edf.edu.eg and @*.onmicrosoft.com - no app password and no SMTP AUTH required (Azure app registration Client ID required; see README). Authorization Code + PKCE, encrypted token storage, automatic token refresh, Graph retries on throttling, per-row CSV attachments, plus Gmail/Outlook SMTP tuning, toast notifications and 2,000+ message resilience. The full codebase is reviewed and smoke-tested in CI before packaging.
           files: dist/*.exe
