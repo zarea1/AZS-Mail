@@ -301,3 +301,236 @@ ipcMain.handle('send-mail', async (event, payload) => {
   try { transport.close(); } catch (e) {}
   return { sent, failed, total: recipients.length, cancelled: cancelRequested, results };
 });
+
+
+// =====================================================================
+// Microsoft OAuth2 sign-in + Microsoft Graph sending (v1.4.0)
+// Works with personal Outlook accounts and Microsoft 365 work/school
+// accounts such as @edf.edu.eg and @*.onmicrosoft.com - no app
+// password and no SMTP AUTH required. Authorization Code flow with
+// PKCE and a loopback redirect (http://localhost:8765/), delegated
+// scopes: openid profile email offline_access User.Read Mail.Send.
+// The user supplies their Azure app registration Client ID in the app.
+// =====================================================================
+const crypto = require('crypto');
+const http = require('http');
+const { shell, safeStorage } = require('electron');
+const MS_REDIRECT = 'http://localhost:8765/';
+const MS_SCOPES = 'openid profile email offline_access User.Read Mail.Send';
+let msAccount = null; // { clientId, tenant, accessToken, refreshToken, expiresAt, user }
+function msStorePath() { return path.join(app.getPath('userData'), 'ms-account.json'); }
+function msSave() {
+  try {
+    if (!msAccount) { try { fs.unlinkSync(msStorePath()); } catch (e) {} return; }
+    const data = JSON.stringify(msAccount);
+    const payload = (safeStorage && safeStorage.isEncryptionAvailable())
+      ? { enc: safeStorage.encryptString(data).toString('base64') }
+      : { plain: data };
+    fs.writeFileSync(msStorePath(), JSON.stringify(payload), { mode: 0o600 });
+  } catch (e) { console.error('[AZS] msSave', e); }
+}
+function msLoad() {
+  try {
+    const payload = JSON.parse(fs.readFileSync(msStorePath(), 'utf8'));
+    const data = payload.enc
+      ? safeStorage.decryptString(Buffer.from(payload.enc, 'base64'))
+      : payload.plain;
+    msAccount = JSON.parse(data);
+  } catch (e) { msAccount = null; }
+  return msAccount;
+}
+msLoad();
+function b64url(buf) { return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function msTokenRequest(tenant, params) {
+  const res = await fetch('https://login.microsoftonline.com/' + encodeURIComponent(tenant || 'common') + '/oauth2/v2.0/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(params).toString()
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const hint = /AADSTS65001|consent/i.test(JSON.stringify(json))
+      ? ' Your organisation (for example edf.edu.eg) may need an administrator to grant consent for Mail.Send.' : '';
+    throw new Error((json.error_description || json.error || ('Microsoft sign-in failed (' + res.status + ')')) + hint);
+  }
+  return json;
+}
+async function msFetchMe(accessToken) {
+  const res = await fetch('https://graph.microsoft.com/v1.0/me?$select=displayName,mail,userPrincipalName', {
+    headers: { Authorization: 'Bearer ' + accessToken }
+  });
+  if (!res.ok) throw new Error('Signed in, but Microsoft Graph could not read the account (' + res.status + ').');
+  const me = await res.json();
+  return { name: me.displayName || '', email: me.mail || me.userPrincipalName || '' };
+}
+async function msEnsureToken() {
+  if (!msAccount) throw new Error('Not signed in to Microsoft. Use "Sign in with Microsoft" in step 1.');
+  if (msAccount.accessToken && Date.now() < (msAccount.expiresAt || 0) - 120000) return msAccount.accessToken;
+  if (!msAccount.refreshToken) throw new Error('Microsoft session expired. Please sign in again.');
+  const tok = await msTokenRequest(msAccount.tenant, {
+    client_id: msAccount.clientId, grant_type: 'refresh_token',
+    refresh_token: msAccount.refreshToken, scope: MS_SCOPES
+  });
+  msAccount.accessToken = tok.access_token;
+  if (tok.refresh_token) msAccount.refreshToken = tok.refresh_token;
+  msAccount.expiresAt = Date.now() + (Number(tok.expires_in) || 3600) * 1000;
+  msSave();
+  return msAccount.accessToken;
+}
+ipcMain.handle('ms-status', async () => {
+  if (!msAccount) return { signedIn: false };
+  return { signedIn: true, clientId: msAccount.clientId, tenant: msAccount.tenant, user: msAccount.user };
+});
+ipcMain.handle('ms-logout', async () => { msAccount = null; msSave(); return { signedIn: false }; });
+ipcMain.handle('ms-login', async (_e, opts) => {
+  const clientId = String((opts && opts.clientId) || '').trim();
+  const tenant = String((opts && opts.tenant) || 'common').trim() || 'common';
+  if (!/^[0-9a-fA-F-]{36}$/.test(clientId)) {
+    return { ok: false, message: 'Enter your Azure app registration Client ID (a GUID) first. In Azure Portal: App registrations -> New registration -> add redirect URI http://localhost:8765/ (Mobile and desktop applications), enable public client flows, and add delegated Microsoft Graph permissions User.Read and Mail.Send.' };
+  }
+  const verifier = b64url(crypto.randomBytes(48));
+  const challenge = b64url(crypto.createHash('sha256').update(verifier).digest());
+  const state = b64url(crypto.randomBytes(16));
+  const authUrl = 'https://login.microsoftonline.com/' + encodeURIComponent(tenant) + '/oauth2/v2.0/authorize?' +
+    new URLSearchParams({
+      client_id: clientId, response_type: 'code', redirect_uri: MS_REDIRECT,
+      response_mode: 'query', scope: MS_SCOPES, state,
+      code_challenge: challenge, code_challenge_method: 'S256', prompt: 'select_account'
+    }).toString();
+  const code = await new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      try {
+        const url = new URL(req.url, MS_REDIRECT);
+        const err = url.searchParams.get('error');
+        const gotCode = url.searchParams.get('code');
+        const gotState = url.searchParams.get('state');
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end('<html><body style="font-family:Segoe UI,Arial;text-align:center;padding:48px;background:#171208;color:#fbf7ec"><h2>AZS Mail</h2><p>' +
+          (gotCode ? 'Microsoft sign-in complete. You can close this tab and return to AZS Mail.' : 'Sign-in was not completed. Return to AZS Mail and try again.') +
+          '</p></body></html>');
+        server.close();
+        if (err) reject(new Error(url.searchParams.get('error_description') || err));
+        else if (!gotCode) reject(new Error('Microsoft did not return an authorization code.'));
+        else if (gotState !== state) reject(new Error('Sign-in state mismatch. Please try again.'));
+        else resolve(gotCode);
+      } catch (e) { try { server.close(); } catch (_) {} reject(e); }
+    });
+    server.on('error', e => reject(new Error('Could not open the local sign-in listener on port 8765 (' + e.message + '). Close anything using that port and try again.')));
+    server.listen(8765, '127.0.0.1', () => { shell.openExternal(authUrl); });
+    setTimeout(() => { try { server.close(); } catch (e) {} reject(new Error('Microsoft sign-in timed out after 5 minutes.')); }, 300000);
+  }).catch(e => ({ __error: e }));
+  if (code && code.__error) return { ok: false, message: code.__error.message };
+  try {
+    const tok = await msTokenRequest(tenant, {
+      client_id: clientId, grant_type: 'authorization_code', code,
+      redirect_uri: MS_REDIRECT, code_verifier: verifier, scope: MS_SCOPES
+    });
+    const user = await msFetchMe(tok.access_token);
+    msAccount = {
+      clientId, tenant, user,
+      accessToken: tok.access_token, refreshToken: tok.refresh_token || '',
+      expiresAt: Date.now() + (Number(tok.expires_in) || 3600) * 1000
+    };
+    msSave();
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.focus();
+    return { ok: true, user, message: 'Signed in to Microsoft as ' + (user.email || user.name) + '. Sending will use Microsoft Graph - no app password or SMTP AUTH needed.' };
+  } catch (e) { return { ok: false, message: e.message }; }
+});
+const MIME = { pdf:'application/pdf', png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', gif:'image/gif', doc:'application/msword', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls:'application/vnd.ms-excel', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt:'application/vnd.ms-powerpoint', pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation', zip:'application/zip', txt:'text/plain', csv:'text/csv' };
+function graphRecipients(list) {
+  return String(list || '').split(/[;,]/).map(s => s.trim()).filter(Boolean)
+    .map(address => ({ emailAddress: { address } }));
+}
+async function graphSendOne(token, payload, r, ctx, shared) {
+  const vars = Object.assign({}, r.vars || {}, { email: r.email, name: (r.vars && r.vars.name) || r.name || '' });
+  const { resolved, missing } = resolveRecipientAttachments(r, ctx);
+  if (missing.length) throw new Error('Attachment not found for this row: ' + missing.join(', '));
+  const files = shared.concat(resolved);
+  const totalBytes = files.reduce((sum, f) => sum + (f.size || 0), 0);
+  if (totalBytes > 3.5 * 1024 * 1024) {
+    throw new Error('Attachments total ' + (totalBytes / 1048576).toFixed(1) + ' MB, above the Microsoft Graph inline limit (~3.5 MB). Reduce the files or send this row via SMTP.');
+  }
+  const message = {
+    subject: personalise(payload.subject, vars),
+    body: { contentType: payload.isHtml ? 'HTML' : 'Text', content: personalise(payload.body, vars) },
+    toRecipients: [{ emailAddress: { address: r.email, name: r.name || undefined } }],
+    attachments: files.map(f => ({
+      '@odata.type': '#microsoft.graph.fileAttachment',
+      name: f.name,
+      contentType: MIME[path.extname(f.name).slice(1).toLowerCase()] || 'application/octet-stream',
+      contentBytes: fs.readFileSync(f.path).toString('base64')
+    }))
+  };
+  const cc = graphRecipients(payload.config && payload.config.cc);
+  const bcc = graphRecipients(payload.config && payload.config.bcc);
+  if (cc.length) message.ccRecipients = cc;
+  if (bcc.length) message.bccRecipients = bcc;
+  if (payload.config && payload.config.replyTo) message.replyTo = graphRecipients(payload.config.replyTo);
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    if (cancelRequested) throw new Error('Cancelled');
+    const res = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, saveToSentItems: true })
+    });
+    if (res.status === 202) return resolved.map(f => f.name);
+    const json = await res.json().catch(() => ({}));
+    const msg = (json.error && (json.error.message || json.error.code)) || ('Microsoft Graph error ' + res.status);
+    lastErr = new Error(msg);
+    if (res.status === 401 && attempt === 1) { token = await msEnsureTokenForce(); continue; }
+    if ((res.status === 429 || res.status >= 500) && attempt < 4) {
+      const retryAfter = Number(res.headers.get('retry-after')) || 0;
+      await sleep(Math.max(retryAfter * 1000, 2000 * Math.pow(2, attempt - 1)));
+      continue;
+    }
+    break;
+  }
+  throw lastErr || new Error('Microsoft Graph send failed');
+}
+async function msEnsureTokenForce() {
+  if (msAccount) msAccount.expiresAt = 0;
+  return msEnsureToken();
+}
+ipcMain.handle('send-graph', async (event, payload) => {
+  cancelRequested = false;
+  const recipients = payload.recipients || [];
+  const ctx = { csvDir: payload.csvDir || '', folderDir: payload.folderDir || '', folderFiles: payload.folderFiles || [] };
+  const shared = (payload.attachments || []).filter(a => isFile(a.path));
+  const delay = Math.max(Number(payload.delayMs) || 0, 0);
+  let token = await msEnsureToken();
+  let sent = 0, failed = 0, done = 0, next = 0;
+  const results = [];
+  const started = Date.now();
+  function progress(email, ok, error, atts) {
+    done++;
+    try {
+      event.sender.send('send-progress', {
+        index: done, total: recipients.length, email, ok, error, sent, failed,
+        attachments: atts || [], elapsedMs: Date.now() - started,
+        etaMs: done ? Math.round((Date.now() - started) / done * (recipients.length - done)) : 0
+      });
+    } catch (e) {}
+  }
+  async function worker() {
+    while (!cancelRequested) {
+      const i = next++;
+      if (i >= recipients.length) return;
+      const r = recipients[i];
+      try {
+        if (Date.now() > (msAccount.expiresAt || 0) - 120000) token = await msEnsureToken();
+        const atts = await graphSendOne(token, payload, r, ctx, shared);
+        sent++; results.push({ email: r.email, ok: true, attachments: atts });
+        progress(r.email, true, null, atts);
+      } catch (err) {
+        failed++; results.push({ email: r.email, ok: false, error: err.message });
+        progress(r.email, false, err.message, []);
+      }
+      if (delay) await sleep(delay);
+    }
+  }
+  const workers = [];
+  for (let w = 0; w < Math.max(1, Math.min(3, recipients.length || 1)); w++) workers.push(worker());
+  await Promise.all(workers);
+  return { sent, failed, total: recipients.length, cancelled: cancelRequested, results, via: 'Microsoft Graph', account: msAccount && msAccount.user };
+});
