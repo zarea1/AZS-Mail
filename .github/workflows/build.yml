@@ -86,9 +86,9 @@ jobs:
       - name: Publish installer to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.0
-          name: AZS Mail v1.4.0
+          tag_name: v1.4.1
+          name: AZS Mail v1.4.1
           body: |
-            AZS Mail 1.4.0 for Windows. Download AZS-Mail-Setup-1.4.0.exe below and run it to install.
-            New in 1.4.0: Microsoft OAuth2 sign-in inside AZS Mail and sending through Microsoft Graph from personal Outlook and Microsoft 365 accounts such as @edf.edu.eg and @*.onmicrosoft.com - no app password and no SMTP AUTH required (Azure app registration Client ID required; see README). Authorization Code + PKCE, encrypted token storage, automatic token refresh, Graph retries on throttling, per-row CSV attachments, plus Gmail/Outlook SMTP tuning, toast notifications and 2,000+ message resilience. The full codebase is reviewed and smoke-tested in CI before packaging.
+            AZS Mail 1.4.1 for Windows. Download AZS-Mail-Setup-1.4.1.exe below and run it to install.
+            Fixed in 1.4.1: EADDRINUSE on port 8765 during Microsoft sign-in. The sign-in listener is now reused if a sign-in is already in progress, and if 8765 is taken by another app it automatically falls back to 8766, 8767, then an OS-assigned free port, using the actual port in the redirect URI. Tip: register http://localhost/ as the redirect URI in Azure so any local port is accepted. Includes Microsoft OAuth2 + Graph sending (Outlook, @edf.edu.eg, @*.onmicrosoft.com) with no app password or SMTP AUTH, per-row CSV attachments, and CI code review with a live EADDRINUSE simulation test.
           files: dist/*.exe
