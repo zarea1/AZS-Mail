@@ -4,45 +4,39 @@
 
 ## Download
 
-Get the Windows installer from the latest release:
-
-**[Download AZS-Mail-Setup-1.0.0.exe](https://github.com/zarea1/AZS-Mail/releases/download/v1.0.0/AZS-Mail-Setup-1.0.0.exe)**
+**[Download AZS-Mail-Setup-1.1.0.exe](https://github.com/zarea1/AZS-Mail/releases/download/v1.1.0/AZS-Mail-Setup-1.1.0.exe)**
 
 Run the installer, choose an installation folder, and launch **AZS Mail** from the desktop or Start menu shortcut.
 
+## What's new in 1.1.0
+
+- **Per-row CSV attachments (fixed):** add an `Attachment` column and every row sends its own file. Values may be a file name, a path relative to the CSV, a full path, or several files separated by `;`.
+- Files are resolved next to the CSV, in an `attachments` folder beside it, or in any folder you choose in the app (matched by name, including sub-folders).
+- A preview table shows **Ready / Missing** for every row before you send; rows with a missing file are skipped and reported, never sent silently without their attachment.
+- Redesigned human-centred sidebar interface with a calm five-step flow and live statistics.
+- New Illustrator-style AZS app icon (gradient squircle, glass ring and highlight) used for the app, installer and shortcuts.
+
 ## Features
 
-- Modern glass UI with gradient backdrop, frosted panels and live statistics
-- SMTP sending with provider presets (Gmail, Outlook / Microsoft 365, Yahoo, Zoho, custom)
-- STARTTLS and SSL/TLS, connection testing, CC, BCC and Reply-To
-- CSV recipients with personalisation placeholders such as `{{name}}`, `{{company}}` and `{{city}}` in the subject and body
-- Manual recipient lists, plus a downloadable sample CSV
-- Multiple attachments of any type (PDF, images, documents, ZIP, ...)
-- Plain-text or HTML message bodies, adjustable delay between emails
-- Live progress bar, sent/failed counters and a full activity log
-- Settings are remembered locally; your password is never saved
+- SMTP sending with provider presets (Gmail, Outlook / Microsoft 365, Yahoo, Zoho, custom), STARTTLS and SSL/TLS, connection testing, CC, BCC and Reply-To
+- CSV recipients with personalisation placeholders such as `{{name}}`, `{{company}}` and `{{city}}`
+- Manual recipient lists, downloadable sample CSV, shared attachments for everyone
+- Plain-text or HTML bodies, adjustable pause between emails, live progress and activity log
+- Settings remembered locally; your password is never saved
 
 ## CSV format
 
 ```csv
-name,email,company,city
-Sara Ahmed,sara@example.com,Acme Ltd,Cairo
-Omar Ali,omar@example.com,Globex,Dubai
+name,email,company,city,Attachment
+Sara Ahmed,sara@example.com,Acme Ltd,Cairo,invoice-sara.pdf
+Omar Ali,omar@example.com,Globex,Dubai,invoice-omar.pdf
+Lina Samy,lina@example.com,Initech,Alexandria,certificate-lina.pdf
 ```
 
-Any column can be used as a placeholder: `Hello {{name}} from {{company}}`.
+Put `invoice-sara.pdf`, `invoice-omar.pdf`, ... next to the CSV file, or choose their folder in step 4 of the app.
 
 ## Build from source
 
-The Windows installer is built automatically by GitHub Actions (`.github/workflows/build.yml`) on every push to `main`, and published to GitHub Releases.
+The Windows installer is built automatically by GitHub Actions (`.github/workflows/build.yml`) on every push to `main` and published to GitHub Releases. Locally: `npm install` then `npm run dist`.
 
-Locally:
-
-```bash
-npm install
-npm run dist
-```
-
-The installer is written to `dist/AZS-Mail-Setup-1.0.0.exe`.
-
-> Note: Gmail and Outlook require an **app password** rather than your normal account password. The installer is unsigned, so Windows SmartScreen may ask you to confirm before running it (More info -> Run anyway).
+> Note: Gmail and Outlook require an **app password**. The installer is unsigned, so Windows SmartScreen may ask you to confirm (More info -> Run anyway).
