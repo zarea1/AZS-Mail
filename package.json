@@ -1,6 +1,6 @@
 {
   "name": "azs-mail",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "AZS Mail - professional glassmorphism SMTP desktop app with per-row CSV attachments",
   "main": "main.js",
   "author": "AZS",
