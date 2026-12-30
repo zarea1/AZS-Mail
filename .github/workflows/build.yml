@@ -33,15 +33,12 @@ jobs:
           @'
           import glob
           from PIL import Image, ImageDraw, ImageFilter
-          # --- Load the original AZS logo and centre-crop it square ---
           src = glob.glob('source-logo.*')[0]
           logo = Image.open(src).convert('RGBA')
           side = min(logo.size)
           logo = logo.crop(((logo.width-side)//2, (logo.height-side)//2,
                             (logo.width+side)//2, (logo.height+side)//2))
           logo.save('assets/logo-original.png')
-          # --- Illustrator-style app icon: gradient squircle, glass ring,
-          #     soft shadow and highlight, AZS logo set into the centre ---
           S = 1024
           def lerp(a, b, t):
               return tuple(int(a[i] + (b[i]-a[i]) * t) for i in range(3))
@@ -63,21 +60,17 @@ jobs:
           d = ImageDraw.Draw(icon)
           d.rounded_rectangle([8, 8, S-8, S-8], radius=232, outline=(255,255,255,190), width=6)
           d.rounded_rectangle([44, 44, S-44, S-44], radius=200, outline=(255,255,255,70), width=3)
-          # soft shadow plate behind the logo
           shadow = Image.new('RGBA', (S, S), (0, 0, 0, 0))
           ImageDraw.Draw(shadow).rounded_rectangle([152, 168, S-152, S-136], radius=180, fill=(0,0,0,110))
           icon.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(28)))
-          # AZS logo plate with rounded corners
           plate = logo.resize((724, 724), Image.LANCZOS)
           pmask = Image.new('L', (724, 724), 0)
           ImageDraw.Draw(pmask).rounded_rectangle([0, 0, 724, 724], radius=176, fill=255)
           icon.paste(plate, (150, 150), pmask)
           d = ImageDraw.Draw(icon)
           d.rounded_rectangle([150, 150, 874, 874], radius=176, outline=(255,255,255,220), width=5)
-          # glass highlight sweep across the top
           hl = Image.new('RGBA', (S, S), (0, 0, 0, 0))
           ImageDraw.Draw(hl).ellipse([-260, -520, S+260, 300], fill=(255,255,255,52))
-          hl.putalpha(hl.split()[3].point(lambda a: a))
           icon.alpha_composite(Image.composite(hl, Image.new('RGBA',(S,S),(0,0,0,0)), mask))
           icon.resize((512, 512), Image.LANCZOS).save('assets/logo.png')
           icon.resize((256, 256), Image.LANCZOS).save('build/icon.ico',
@@ -113,10 +106,9 @@ jobs:
       - name: Publish installer to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: AZS Mail v1.1.0
+          tag_name: v1.2.0
+          name: AZS Mail v1.2.0
           body: |
-            AZS Mail 1.1.0 for Windows - professional glassmorphism SMTP desktop app.
-            Download AZS-Mail-Setup-1.1.0.exe below and run it to install.
-            New in 1.1.0: each CSV row sends its own attachment from the Attachment column (file name, relative or full path, several files separated by ;), with a preview table showing Ready/Missing per row and an attachments-folder picker. Redesigned sidebar interface and a new Illustrator-style AZS app icon.
+            AZS Mail 1.2.0 for Windows. Download AZS-Mail-Setup-1.2.0.exe below and run it to install.
+            New in 1.2.0: Gmail and Outlook are tuned automatically (provider recognition, STARTTLS, app-password guidance, pooled connections and provider-safe pacing), a smaller smoother human-centred design, errors and milestones as on-screen notifications, and resilience for 2,000+ message campaigns under continuous load with automatic retries, a Stop button and live ETA. Per-row CSV attachments from the Attachment column remain fully supported.
           files: dist/*.exe
