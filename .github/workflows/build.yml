@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 20
 
-      - name: Prepare AZS logo and Windows icon
+      - name: Create Illustrator-style AZS icon from the AZS logo
         shell: pwsh
         run: |
           Expand-Archive -Path AZS-Mail-Installer.zip -DestinationPath extracted -Force
@@ -32,18 +32,59 @@ jobs:
           python -m pip install --quiet pillow
           @'
           import glob
-          from PIL import Image
+          from PIL import Image, ImageDraw, ImageFilter
+          # --- Load the original AZS logo and centre-crop it square ---
           src = glob.glob('source-logo.*')[0]
-          img = Image.open(src).convert('RGBA')
-          side = min(img.size)
-          left = (img.width - side) // 2
-          top = (img.height - side) // 2
-          img = img.crop((left, top, left + side, top + side))
-          img.resize((512, 512), Image.LANCZOS).save('assets/logo.png')
-          img.resize((256, 256), Image.LANCZOS).save('build/icon.ico', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])
-          print('Logo and icon created')
-          '@ | Set-Content convert_logo.py
-          python convert_logo.py
+          logo = Image.open(src).convert('RGBA')
+          side = min(logo.size)
+          logo = logo.crop(((logo.width-side)//2, (logo.height-side)//2,
+                            (logo.width+side)//2, (logo.height+side)//2))
+          logo.save('assets/logo-original.png')
+          # --- Illustrator-style app icon: gradient squircle, glass ring,
+          #     soft shadow and highlight, AZS logo set into the centre ---
+          S = 1024
+          def lerp(a, b, t):
+              return tuple(int(a[i] + (b[i]-a[i]) * t) for i in range(3))
+          grad = Image.new('RGB', (S, S))
+          px = grad.load()
+          stops = [(79,70,229), (124,58,237), (37,99,235), (6,182,212)]
+          for y in range(S):
+              for x in range(0, S, 4):
+                  t = (x + y) / (2 * S) * (len(stops) - 1)
+                  i = min(int(t), len(stops) - 2)
+                  c = lerp(stops[i], stops[i+1], t - i)
+                  for dx in range(4):
+                      if x + dx < S:
+                          px[x+dx, y] = c
+          icon = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+          mask = Image.new('L', (S, S), 0)
+          ImageDraw.Draw(mask).rounded_rectangle([8, 8, S-8, S-8], radius=232, fill=255)
+          icon.paste(grad, (0, 0), mask)
+          d = ImageDraw.Draw(icon)
+          d.rounded_rectangle([8, 8, S-8, S-8], radius=232, outline=(255,255,255,190), width=6)
+          d.rounded_rectangle([44, 44, S-44, S-44], radius=200, outline=(255,255,255,70), width=3)
+          # soft shadow plate behind the logo
+          shadow = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+          ImageDraw.Draw(shadow).rounded_rectangle([152, 168, S-152, S-136], radius=180, fill=(0,0,0,110))
+          icon.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(28)))
+          # AZS logo plate with rounded corners
+          plate = logo.resize((724, 724), Image.LANCZOS)
+          pmask = Image.new('L', (724, 724), 0)
+          ImageDraw.Draw(pmask).rounded_rectangle([0, 0, 724, 724], radius=176, fill=255)
+          icon.paste(plate, (150, 150), pmask)
+          d = ImageDraw.Draw(icon)
+          d.rounded_rectangle([150, 150, 874, 874], radius=176, outline=(255,255,255,220), width=5)
+          # glass highlight sweep across the top
+          hl = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+          ImageDraw.Draw(hl).ellipse([-260, -520, S+260, 300], fill=(255,255,255,52))
+          hl.putalpha(hl.split()[3].point(lambda a: a))
+          icon.alpha_composite(Image.composite(hl, Image.new('RGBA',(S,S),(0,0,0,0)), mask))
+          icon.resize((512, 512), Image.LANCZOS).save('assets/logo.png')
+          icon.resize((256, 256), Image.LANCZOS).save('build/icon.ico',
+              sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])
+          print('Illustrator-style AZS icon created')
+          '@ | Set-Content make_icon.py
+          python make_icon.py
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
@@ -72,10 +113,10 @@ jobs:
       - name: Publish installer to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: AZS Mail v1.0.0
+          tag_name: v1.1.0
+          name: AZS Mail v1.1.0
           body: |
-            AZS Mail for Windows - professional glassmorphism SMTP desktop app.
-            Download AZS-Mail-Setup-1.0.0.exe below and run it to install.
-            Features: SMTP sending, CSV personalisation with {{name}} placeholders, multiple attachments of any type, provider presets and live send progress.
+            AZS Mail 1.1.0 for Windows - professional glassmorphism SMTP desktop app.
+            Download AZS-Mail-Setup-1.1.0.exe below and run it to install.
+            New in 1.1.0: each CSV row sends its own attachment from the Attachment column (file name, relative or full path, several files separated by ;), with a preview table showing Ready/Missing per row and an attachments-folder picker. Redesigned sidebar interface and a new Illustrator-style AZS app icon.
           files: dist/*.exe
