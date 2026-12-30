@@ -1,12 +1,13 @@
 {
   "name": "azs-mail",
-  "version": "1.3.0",
-  "description": "AZS Mail - professional SMTP desktop app with per-row CSV attachments",
+  "version": "1.4.0",
+  "description": "AZS Mail - professional SMTP and Microsoft Graph desktop app with per-row CSV attachments",
   "main": "main.js",
   "author": "AZS",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
+    "test": "node test/smoke.js",
     "dist": "electron-builder --win nsis --x64 --publish never"
   },
   "dependencies": { "nodemailer": "^6.9.16" },
