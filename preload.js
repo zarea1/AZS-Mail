@@ -1,15 +1,61 @@
+'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
+
+const invoke = (name) => (payload) => ipcRenderer.invoke(`azs:${name}`, payload);
+const subscribe = (channel) => (cb) => {
+  const listener = (_event, data) => cb(data);
+  ipcRenderer.on(channel, listener);
+  return () => ipcRenderer.removeListener(channel, listener);
+};
+
 contextBridge.exposeInMainWorld('azs', {
-  pickAttachments: () => ipcRenderer.invoke('pick-attachments'),
-  pickFolder: () => ipcRenderer.invoke('pick-folder'),
-  pickCsv: () => ipcRenderer.invoke('pick-csv'),
-  validateAttachments: payload => ipcRenderer.invoke('validate-attachments', payload),
-  testConnection: cfg => ipcRenderer.invoke('test-connection', cfg),
-  sendMail: payload => ipcRenderer.invoke('send-mail', payload),
-  cancelSend: () => ipcRenderer.invoke('cancel-send'),
-  msLogin: opts => ipcRenderer.invoke('ms-login', opts),
-  msLogout: () => ipcRenderer.invoke('ms-logout'),
-  msStatus: () => ipcRenderer.invoke('ms-status'),
-  sendGraph: payload => ipcRenderer.invoke('send-graph', payload),
-  onProgress: cb => ipcRenderer.on('send-progress', (_e, data) => cb(data))
+  // Lock
+  lockStatus: invoke('lockStatus'),
+  setupLock: invoke('setupLock'),
+  unlock: invoke('unlock'),
+  unlockWithRecovery: invoke('unlockWithRecovery'),
+  lockNow: invoke('lockNow'),
+  changeLockCode: invoke('changeLockCode'),
+  setAutoLock: invoke('setAutoLock'),
+  touchActivity: invoke('touchActivity'),
+  onLocked: subscribe('azs:locked'),
+  // Files / import wizard
+  pickAttachments: invoke('pickAttachments'),
+  pickFolder: invoke('pickFolder'),
+  pickCsv: invoke('pickCsv'),
+  pickDataFile: invoke('pickDataFile'),
+  parseDataFile: invoke('parseDataFile'),
+  parsePastedData: invoke('parsePastedData'),
+  previewRecipients: invoke('previewRecipients'),
+  downloadTemplate: invoke('downloadTemplate'),
+  pickZipAttachments: invoke('pickZipAttachments'),
+  extractZipAttachments: invoke('extractZipAttachments'),
+  matchAttachments: invoke('matchAttachments'),
+  validateAttachments: invoke('validateAttachments'),
+  // Draft
+  saveDraft: invoke('saveDraft'),
+  getDraft: invoke('getDraft'),
+  clearDraft: invoke('clearDraft'),
+  // Sending
+  testConnection: invoke('testConnection'),
+  sendMail: invoke('sendMail'),
+  cancelSend: invoke('cancelSend'),
+  resumeCampaign: invoke('resumeCampaign'),
+  onProgress: subscribe('azs:progress'),
+  // Microsoft
+  msLogin: invoke('msLogin'),
+  msSwitchAccount: invoke('msSwitchAccount'),
+  msDeviceStart: invoke('msDeviceStart'),
+  msDeviceCancel: invoke('msDeviceCancel'),
+  msLogout: invoke('msLogout'),
+  msStatus: invoke('msStatus'),
+  sendGraph: invoke('sendGraph'),
+  onMsDevice: subscribe('azs:msDevice'),
+  // History / settings
+  getHistory: invoke('getHistory'),
+  clearHistory: invoke('clearHistory'),
+  exportHistory: invoke('exportHistory'),
+  getSettings: invoke('getSettings'),
+  saveSettings: invoke('saveSettings'),
+  openExternal: (url) => ipcRenderer.invoke('azs:openExternal', { url }),
 });

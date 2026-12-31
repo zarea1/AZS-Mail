@@ -1,441 +1,664 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; frame-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>AZS Mail</title>
-<style>
-/* Palette: Education Development Fund emblem - gold, red, black and white */
-:root{--ink:#fbf7ec;--muted:#c9b995;--line:rgba(212,175,55,.22);--card:linear-gradient(155deg,rgba(255,248,225,.10),rgba(255,248,225,.035));--gold:#d4af37;--gold2:#f0d48a;--red:#ce1126;--good:#34d399;--bad:#fb7185;--warn:#fbbf24}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,Arial,sans-serif;font-size:13.5px;color:var(--ink);background:radial-gradient(820px 500px at 92% -10%,rgba(212,175,55,.34),transparent 55%),radial-gradient(760px 540px at -6% 110%,rgba(206,17,38,.30),transparent 55%),radial-gradient(520px 380px at 55% 118%,rgba(212,175,55,.18),transparent 55%),linear-gradient(145deg,#080706,#171208 58%,#0b0906);background-attachment:fixed;min-height:100vh}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(212,175,55,.35);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
-.sidebar{position:fixed;inset:0 auto 0 0;width:212px;padding:18px 15px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(24,19,10,.82),rgba(12,10,7,.66));border-right:1px solid var(--line);backdrop-filter:blur(22px) saturate(150%)}
-.brand{display:flex;align-items:center;gap:11px}
-.logo{width:56px;height:56px;border-radius:16px;object-fit:cover;border:1px solid rgba(212,175,55,.65);box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 4px rgba(212,175,55,.08);background:#000}
-.brand h1{margin:0;font-size:21px;letter-spacing:.3px;line-height:1.1}
-.brand h1 em{font-style:normal;background:linear-gradient(90deg,#f6d365,#d4af37 55%,#e05252);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand p{margin:2px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
-.version{margin:13px 0 2px;align-self:flex-start;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.6px;color:#1a1405;background:linear-gradient(90deg,#f0d48a,#d4af37);border:1px solid rgba(240,212,138,.7)}
-.nav{margin-top:12px;display:flex;flex-direction:column;gap:3px}
-.nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;color:#f3e9cf;text-decoration:none;font-size:13px;font-weight:600;transition:all .18s ease}
-.nav a:hover{background:rgba(212,175,55,.14);transform:translateX(3px)}
-.nav .n{width:21px;height:21px;flex:0 0 21px;display:grid;place-items:center;border-radius:7px;font-size:11px;color:#fff;background:linear-gradient(135deg,#b8860b,#ce1126)}
-.sidefoot{margin-top:auto;color:#9a8a68;font-size:10.5px;line-height:1.55;border-top:1px solid var(--line);padding-top:11px}
-.main{margin-left:212px;padding:20px 24px 14px;max-width:1080px}
-.topbar{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.topbar h2{margin:0;font-size:21px}.topbar p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
-.stats{margin-left:auto;display:flex;gap:8px}
-.stat{min-width:78px;padding:8px 12px;text-align:center;border-radius:13px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(16px)}
-.stat b{display:block;font-size:18px;line-height:1.15;color:var(--gold2)}.stat span{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
-.card{padding:16px 18px;margin-bottom:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,248,225,.22);backdrop-filter:blur(20px) saturate(150%);transition:transform .2s ease,border-color .2s ease}
-.card:hover{border-color:rgba(212,175,55,.42)}
-.cardhead{display:flex;gap:11px;align-items:flex-start}
-.step{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:10px;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#b8860b,#ce1126);box-shadow:0 8px 18px rgba(184,134,11,.42)}
-.card h3{margin:1px 0 2px;font-size:15.5px}.hint{margin:0;color:var(--muted);font-size:12.5px;line-height:1.55}.hint code{color:var(--gold2);background:rgba(212,175,55,.15);padding:0 5px;border-radius:5px;font-size:11.5px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:11px}@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}.stats{display:none}}
-label{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;color:#e8dcc0;margin:11px 0 4px}
-input,select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid rgba(212,175,55,.30);background:rgba(16,13,8,.58);color:#fff;font:inherit;font-size:13px;outline:none;transition:all .18s ease}
-input::placeholder,textarea::placeholder{color:#8a7d63}
-input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.22);background:rgba(16,13,8,.78)}
-select option{color:#111}textarea{resize:vertical;line-height:1.55}
-.btn{border:0;cursor:pointer;padding:9px 15px;border-radius:11px;font:inherit;font-weight:700;font-size:13px;color:#1a1405;background:linear-gradient(90deg,#f0d48a,#d4af37 60%,#b8860b);box-shadow:0 9px 20px rgba(184,134,11,.38);transition:all .18s ease}
-.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}.btn:active{transform:translateY(0) scale(.99)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.btn.ghost{background:rgba(255,248,225,.08);border:1px solid rgba(212,175,55,.4);box-shadow:none;color:#f3e9cf}
-.btn.danger{background:linear-gradient(90deg,#ce1126,#e05252);color:#fff;box-shadow:0 9px 20px rgba(206,17,38,.38)}
-.btn.send{flex:1;padding:13px;font-size:15px;border-radius:13px;color:#fff;background:linear-gradient(90deg,#ce1126,#a31621 45%,#b8860b)}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.sendrow{display:flex;gap:9px;align-items:stretch}
-.chip{cursor:pointer;padding:5px 10px;border-radius:999px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.13);color:var(--gold2);font-size:12px;font-weight:700;font-family:inherit;transition:all .15s ease}
-.chip:hover{background:rgba(212,175,55,.28);transform:translateY(-1px)}
-.check{display:flex;align-items:center;gap:8px;font-size:13px;color:#f3e9cf;margin-top:12px;cursor:pointer}.check input{width:auto;accent-color:var(--gold);transform:scale(1.15)}
-.drop{margin-top:12px;padding:13px 15px;border:1.5px dashed rgba(212,175,55,.48);border-radius:14px;background:rgba(212,175,55,.06)}
-.drop b{font-size:13.5px}.drop p{margin:3px 0 0;color:var(--muted);font-size:12.5px;line-height:1.55}
-.tip{margin-top:12px;padding:11px 14px;border-radius:12px;background:rgba(212,175,55,.10);border:1px solid rgba(212,175,55,.42);color:#f6e3ae;font-size:12.5px;line-height:1.6;display:none}
-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}
-th{text-align:left;padding:7px 9px;color:#d8c491;font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;border-bottom:1px solid var(--line)}
-td{padding:7px 9px;border-bottom:1px solid rgba(255,248,225,.07);vertical-align:top;word-break:break-word}
-tr:hover td{background:rgba(212,175,55,.05)}
-.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
-.pill.ok{color:#a7f3d0;background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.45)}
-.pill.bad{color:#fecdd3;background:rgba(206,17,38,.18);border:1px solid rgba(251,113,133,.55)}
-.pill.none{color:#e8dcc0;background:rgba(212,175,55,.13);border:1px solid rgba(212,175,55,.4)}
-.summary{margin-top:11px;padding:10px 13px;border-radius:12px;background:rgba(16,13,8,.5);border:1px solid var(--line);font-size:12.5px;line-height:1.6}
-.file{display:flex;align-items:center;gap:9px;padding:8px 11px;margin-top:7px;border-radius:10px;background:rgba(255,248,225,.06);border:1px solid var(--line);font-size:12.5px}.file small{color:var(--muted)}.file button{margin-left:auto;background:none;border:0;color:#fda4af;cursor:pointer;font-size:14px}
-.bar{height:10px;border-radius:99px;background:rgba(255,248,225,.12);overflow:hidden;margin:12px 0 8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8860b,#d4af37,#ce1126);border-radius:99px;transition:width .35s ease}
-.eta{color:var(--muted);font-size:12px;min-height:16px;margin-bottom:10px}
-#log{height:140px;overflow:auto;margin-top:6px;background:rgba(5,4,3,.68);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:Consolas,'Cascadia Mono',monospace;font-size:12px;line-height:1.65;white-space:pre-wrap}
-.ok{color:#6ee7b7}.err{color:#fda4af}.info{color:var(--gold2)}
-footer{color:#9a8a68;font-size:11.5px;text-align:center;padding:4px 0 10px}
-#toasts{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:9px;width:360px;max-width:calc(100vw - 32px)}
-.toast{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;color:#fff;font-size:13px;line-height:1.5;background:rgba(22,18,11,.92);border:1px solid rgba(212,175,55,.4);box-shadow:0 18px 44px rgba(0,0,0,.55);backdrop-filter:blur(18px) saturate(160%);animation:toastIn .32s cubic-bezier(.2,.9,.25,1.15);cursor:pointer}
-.toast.hide{opacity:0;transform:translateX(24px);transition:all .3s ease}
-.toast .ic{flex:0 0 26px;width:26px;height:26px;display:grid;place-items:center;border-radius:9px;font-size:14px;font-weight:800}
-.toast.error{border-color:rgba(206,17,38,.75)}.toast.error .ic{background:rgba(206,17,38,.3);color:#fecdd3}
-.toast.success{border-color:rgba(52,211,153,.6)}.toast.success .ic{background:rgba(52,211,153,.25);color:#a7f3d0}
-.toast.info{border-color:rgba(212,175,55,.65)}.toast.info .ic{background:rgba(212,175,55,.28);color:#f6e3ae}
-.toast.warn{border-color:rgba(251,191,36,.6)}.toast.warn .ic{background:rgba(251,191,36,.25);color:#fde68a}
-.toast b{display:block;font-size:13px;margin-bottom:1px}
-@keyframes toastIn{from{opacity:0;transform:translateX(34px) scale(.97)}to{opacity:1;transform:none}}
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="toasts"></div>
-<aside class="sidebar">
-<div class="brand"><img class="logo" src="../assets/logo.png" alt="AZS Mail icon" onerror="this.style.display='none'">
-<div><h1>AZS <em>Mail</em></h1><p>Personalised email, sent beautifully.</p></div></div>
-<span class="version">VERSION 1.3.0</span>
-<nav class="nav">
-<a href="#smtp"><span class="n">1</span>SMTP server</a>
-<a href="#people"><span class="n">2</span>Recipients &amp; CSV</a>
-<a href="#message"><span class="n">3</span>Message</a>
-<a href="#files"><span class="n">4</span>Attachments</a>
-<a href="#send"><span class="n">5</span>Review &amp; send</a>
-</nav>
-<div class="sidefoot">Built for long campaigns &mdash; up to 2,000+ messages with automatic retries. Your password is never saved.<br><br>AZS Mail &copy; AZS</div>
-</aside>
-<div class="main">
-<div class="topbar"><div><h2>Compose campaign</h2><p>Five calm steps. Every person gets their own file.</p></div>
-<div class="stats">
-<div class="stat"><b id="stTotal">0</b><span>Recipients</span></div>
-<div class="stat"><b id="stReady">0</b><span>Files ready</span></div>
-<div class="stat"><b id="stSent">0</b><span>Sent</span></div>
-<div class="stat"><b id="stFailed">0</b><span>Failed</span></div>
-</div></div>
-<section class="card" id="smtp"><div class="cardhead"><div class="step">1</div><div><h3>SMTP server</h3><p class="hint">Pick Gmail or Outlook and AZS Mail tunes itself &mdash; or type your address and it will recognise your provider.</p></div></div>
-<label>Provider</label><select id="preset"><option value="custom">Custom server</option><option value="gmail">Gmail</option><option value="outlook">Outlook / Microsoft 365</option><option value="yahoo">Yahoo Mail</option><option value="zoho">Zoho Mail</option></select>
-<div class="tip" id="providerTip"></div>
-<div class="grid3"><div><label>SMTP host</label><input id="host" placeholder="smtp.example.com"></div><div><label>Port</label><input id="port" type="number" value="587"></div><div><label>Security</label><select id="secure"><option value="starttls">STARTTLS</option><option value="ssl">SSL / TLS</option></select></div></div>
-<div class="grid2"><div><label>Username / email</label><input id="user" placeholder="you@gmail.com"></div><div><label>Password / app password</label><input id="pass" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"></div></div>
-<div class="grid2"><div><label>Sender name</label><input id="fromName" placeholder="AZS Team"></div><div><label>From email</label><input id="from" placeholder="Same as username"></div></div>
-<div class="grid2"><div><label>Reply-To (optional)</label><input id="replyTo" placeholder="support@example.com"></div><div><label>Pause between emails (ms)</label><input id="delay" type="number" value="300" min="0"></div></div>
-<div class="btns"><button class="btn ghost" id="testBtn">Test connection</button></div>
+
+<!-- ============ LOCK SCREEN (rendered first; no app data before unlock) ============ -->
+<section id="lockScreen" class="lock-screen" aria-label="AZS Mail lock screen">
+  <div class="lock-orb orb-a" aria-hidden="true"></div>
+  <div class="lock-orb orb-b" aria-hidden="true"></div>
+  <div class="lock-card glass" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <div class="lock-brand">
+      <span class="logo-wrap"><img src="../assets/logo.png" alt="AZS Mail logo" class="logo-img"><span class="logo-fallback" aria-hidden="true">AZS</span></span>
+      <div>
+        <h1 id="lockTitle">AZS Mail</h1>
+        <p class="muted">Bulk email, beautifully simple · v2.0.0</p>
+      </div>
+    </div>
+    <p id="lockDemoBanner" class="demo-banner" hidden>Browser preview (demo) — no real data, empty state. The lock is fully enforced inside the Electron app.</p>
+
+    <!-- Activation-code entry (fixed code verified by the main process; never stored in the renderer) -->
+    <div id="unlockView" hidden>
+      <div class="lock-badge" aria-hidden="true">🔒</div>
+      <h2>Enter activation code</h2>
+      <p class="muted">أدخل كود التفعيل لفتح AZS Mail. اكتب الكود كما هو تمامًا، مع الشرطات (-) إن وُجدت. لن تظهر أي بيانات أو مزايا قبل إدخال الكود الصحيح.</p>
+      <label for="unlockCode">Activation code <span class="ar">كود التفعيل</span></label>
+      <div class="pass-row">
+        <input id="unlockCode" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" aria-describedby="unlockHint attemptsInfo">
+        <button type="button" class="ghost-btn toggle-pass" data-target="unlockCode" aria-label="Show or hide activation code">Show</button>
+      </div>
+      <p id="unlockHint" class="hint">Hyphens are kept exactly as typed. <span class="ar">الشرطات تُحفظ كما تكتبها.</span> If you later set a personal lock code in Settings, this activation code still works as the master / recovery entry.</p>
+      <p id="attemptsInfo" class="hint" aria-live="polite" hidden></p>
+      <p id="lockoutInfo" class="form-error" role="alert" hidden></p>
+      <p id="unlockError" class="form-error" role="alert" hidden></p>
+      <button id="unlockBtn" class="primary-btn full" type="button">Unlock AZS Mail · فتح التطبيق</button>
+      <button id="previewEnterBtn" class="secondary-btn full" type="button" hidden>Browser preview only — enter empty demo (no code checked)</button>
+      <p class="hint center">Protected on this device · محمي على هذا الجهاز</p>
+    </div>
+
+    <p id="lockLoading" class="hint center" aria-live="polite">Checking lock status…</p>
+  </div>
 </section>
-<section class="card" id="people"><div class="cardhead"><div class="step">2</div><div><h3>Recipients &amp; CSV</h3><p class="hint">Needs an <code>email</code> column. Add <code>Attachment</code> and <b>each row sends its own file</b> (name, relative or full path, or several separated by <code>;</code>). Other columns become placeholders. Comfortably handles 2,000+ rows.</p></div></div>
-<div class="drop"><b>Start with your spreadsheet</b><p>Attachment files are looked for next to the CSV first; if they live elsewhere, choose their folder in step 4.</p>
-<div class="btns"><button class="btn" id="csvBtn">&#128194; Load CSV file</button><button class="btn ghost" id="sampleBtn">Sample CSV</button><button class="btn ghost" id="clearCsvBtn">Clear</button></div></div>
-<div class="summary" id="csvInfo">No CSV loaded yet &mdash; manual recipients below will be used.</div>
-<div id="previewWrap" style="display:none;overflow:auto;max-height:300px"><table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Attachment (this row)</th><th>Status</th></tr></thead><tbody id="previewBody"></tbody></table></div>
-<label>Or type recipients manually (one per line)</label><textarea id="manual" rows="3" placeholder="sara@example.com&#10;Omar Ali &lt;omar@example.com&gt;"></textarea>
-<div class="grid2"><div><label>CC (optional)</label><input id="cc" placeholder="cc@example.com"></div><div><label>BCC (optional)</label><input id="bcc" placeholder="bcc@example.com"></div></div>
-</section>
-<section class="card" id="message"><div class="cardhead"><div class="step">3</div><div><h3>Message</h3><p class="hint">Personalise with CSV placeholders &mdash; click to insert:</p></div></div>
-<div class="btns" style="margin-top:10px"><button class="chip" data-ph="{{name}}">{{name}}</button><button class="chip" data-ph="{{email}}">{{email}}</button><button class="chip" data-ph="{{company}}">{{company}}</button><button class="chip" data-ph="{{city}}">{{city}}</button></div>
-<label>Subject</label><input id="subject" placeholder="Hello {{name}}, your document is attached">
-<label>Message body</label><textarea id="body" rows="8" placeholder="Hello {{name}},&#10;&#10;Please find your personal document attached.&#10;&#10;Best regards,&#10;AZS Team"></textarea>
-<label class="check"><input type="checkbox" id="isHtml"> Body is HTML</label>
-</section>
-<section class="card" id="files"><div class="cardhead"><div class="step">4</div><div><h3>Attachments</h3><p class="hint"><b>Per-row files</b> come from the CSV <code>Attachment</code> column. <b>Shared files</b> are added to every email too.</p></div></div>
-<div class="drop"><b>Where are the per-row files?</b><p id="folderInfo">Not chosen &mdash; AZS Mail will look next to your CSV (and in an <code>attachments</code> folder beside it).</p>
-<div class="btns"><button class="btn" id="folderBtn">&#128193; Choose attachments folder</button><button class="btn ghost" id="recheckBtn">Re-check files</button></div></div>
-<div class="summary" id="attachSummary">Load a CSV to see each row's attachment status.</div>
-<label>Shared attachments (sent to everyone)</label>
-<button class="btn ghost" id="attachBtn">&#128206; Add shared attachments</button>
-<div id="attachList"></div>
-</section>
-<section class="card" id="send"><div class="cardhead"><div class="step">5</div><div><h3>Review &amp; send</h3><p class="hint">Long campaigns are safe here: pooled connections, automatic retries with backoff, and the app stays responsive. Missing-attachment rows are skipped and reported.</p></div></div>
-<div class="bar"><i id="barFill"></i></div><div class="eta" id="eta"></div>
-<div class="sendrow"><button class="btn send" id="sendBtn">&#9993; Send emails</button><button class="btn danger" id="stopBtn" style="display:none">&#9632; Stop</button></div>
-<label>Activity log</label><div id="log"><span class="info">AZS Mail is ready.</span></div>
-</section>
-<footer>AZS Mail 1.3.0 &mdash; crafted for professional, personalised email.</footer>
+
+<!-- ============ APP SHELL (only populated after unlock) ============ -->
+<div id="appShell" class="app-shell" hidden>
+  <aside class="sidebar" aria-label="Main navigation">
+    <div class="side-brand">
+      <span class="logo-wrap small"><img src="../assets/logo.png" alt="" class="logo-img"><span class="logo-fallback" aria-hidden="true">AZS</span></span>
+      <div><strong>AZS Mail</strong><span>v2.0.0</span></div>
+    </div>
+    <nav class="side-nav" id="sideNav">
+      <button type="button" class="nav-item active" data-page="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg><span>Dashboard</span></button>
+      <button type="button" class="nav-item" data-page="bulk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Bulk Email</span></button>
+      <button type="button" class="nav-item" data-page="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Accounts</span></button>
+      <button type="button" class="nav-item" data-page="contacts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3 4.7"/></svg><span>Contacts</span></button>
+      <button type="button" class="nav-item" data-page="templates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l5 5v13H6zM15 3v5h5M9 13h7M9 17h7" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Templates</span></button>
+      <button type="button" class="nav-item" data-page="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4.5 11a8 8 0 1 1-1 5M12 8v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>History</span></button>
+      <button type="button" class="nav-item" data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" stroke="currentColor" stroke-width="2" fill="none"/></svg><span>Settings</span></button>
+      <button type="button" class="nav-item" data-page="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.4"/></svg><span>About</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="conn-status" aria-live="polite"><span id="connDot" class="dot dot-off"></span><span id="connText">Checking connection…</span></div>
+      <button id="sidebarLockBtn" type="button" class="side-lock">🔒 Lock now</button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar glass">
+      <div class="top-title"><h2 id="pageTitle">Dashboard</h2><p id="pageSubtitle">Your real sending activity at a glance</p></div>
+      <button id="globalSearchBtn" type="button" class="search-pill" aria-label="Search (Ctrl+K)"><span>Search pages, contacts, templates…</span><kbd>Ctrl K</kbd></button>
+      <div class="top-actions">
+        <button id="themeBtn" type="button" class="icon-btn" aria-label="Toggle light or dark theme" title="Theme">◐</button>
+        <div class="notif-wrap">
+          <button id="notifBtn" type="button" class="icon-btn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">🔔<span id="notifBadge" class="badge" hidden></span></button>
+          <div id="notifPanel" class="notif-panel glass" hidden role="menu" aria-label="Notifications">
+            <div class="notif-head"><strong>Notifications</strong><button id="notifClearBtn" type="button" class="link-btn small">Clear</button></div>
+            <div id="notifList"></div>
+          </div>
+        </div>
+        <div class="profile-chip" aria-label="Signed in profile">
+          <span class="avatar" aria-hidden="true">AZ</span>
+          <span class="profile-meta"><strong id="profileNameTop">Ahmed Zarea</strong><small>AZS Mail</small></span>
+        </div>
+      </div>
+    </header>
+    <p id="demoBanner" class="demo-banner app-demo" hidden>Browser preview (demo) — empty state only, no real data. Everything here runs for real inside the Electron app after unlocking.</p>
+
+    <main id="pages" class="pages">
+
+      <!-- ===== Dashboard ===== -->
+      <section id="page-dashboard" class="page active" aria-label="Dashboard">
+        <div class="hero glass">
+          <div>
+            <h3 id="dashGreeting">Hello, Ahmed Zarea 👋</h3>
+            <p class="muted">Send personalised bulk email with per-recipient attachments — via Microsoft, Outlook, Gmail or any SMTP server.</p>
+            <div class="btn-row">
+              <button type="button" class="primary-btn" data-goto="bulk">✉ New bulk email</button>
+              <button type="button" class="secondary-btn" data-goto="accounts">Connect account</button>
+              <button type="button" id="dashRefreshBtn" class="ghost-btn">↻ Refresh data</button>
+            </div>
+          </div>
+          <div class="hero-conn">
+            <span class="muted small">Connection status</span>
+            <strong id="dashConnStatus">Checking…</strong>
+            <span id="dashConnDetail" class="muted small"></span>
+          </div>
+        </div>
+
+        <div class="stats-grid" aria-label="Sending statistics from your real history">
+          <article class="stat-card glass"><span class="stat-icon blue" aria-hidden="true">✉</span><div><strong id="statSent">—</strong><span>Emails sent</span></div></article>
+          <article class="stat-card glass"><span class="stat-icon green" aria-hidden="true">✓</span><div><strong id="statRate">—</strong><span>Success rate</span></div></article>
+          <article class="stat-card glass"><span class="stat-icon violet" aria-hidden="true">▦</span><div><strong id="statCampaigns">—</strong><span>Campaigns</span></div></article>
+          <article class="stat-card glass"><span class="stat-icon rose" aria-hidden="true">!</span><div><strong id="statFailed">—</strong><span>Failed</span></div></article>
+        </div>
+
+        <div class="dash-grid">
+          <article class="card glass chart-card">
+            <div class="card-head"><h3>Sending performance</h3><span class="muted small">Real history · sent vs failed per day</span></div>
+            <div class="chart-wrap">
+              <canvas id="chartCanvas" role="img" aria-label="Bar chart of sent and failed emails per day from your history"></canvas>
+              <div id="chartEmpty" class="empty-state" hidden>
+                <span aria-hidden="true">📊</span>
+                <strong>No sending history yet</strong>
+                <p>Your performance chart will appear here after your first campaign. Nothing is shown until real emails are sent.</p>
+                <button type="button" class="primary-btn" data-goto="bulk">Send your first campaign</button>
+              </div>
+            </div>
+            <div class="legend"><span><i class="sw sent"></i>Sent</span><span><i class="sw failed"></i>Failed</span></div>
+          </article>
+
+          <article class="card glass">
+            <div class="card-head"><h3>Recent activity</h3><button type="button" class="link-btn small" data-goto="history">View history</button></div>
+            <div id="recentList" class="recent-list"></div>
+            <div id="recentEmpty" class="empty-state compact" hidden>
+              <span aria-hidden="true">🕘</span><strong>No activity yet</strong>
+              <p>Campaigns you send will be listed here, straight from your local history.</p>
+            </div>
+          </article>
+        </div>
+
+        <article class="card glass">
+          <div class="card-head"><h3>Quick actions</h3></div>
+          <div class="quick-grid">
+            <button type="button" class="quick-action" data-goto="bulk"><span aria-hidden="true">✉️</span><strong>Bulk Email</strong><small>CSV recipients + attachments</small></button>
+            <button type="button" class="quick-action" data-goto="accounts"><span aria-hidden="true">🔗</span><strong>Accounts</strong><small>Microsoft, Outlook, Gmail, SMTP</small></button>
+            <button type="button" class="quick-action" data-goto="contacts"><span aria-hidden="true">👥</span><strong>Contacts</strong><small>Import, search, reuse lists</small></button>
+            <button type="button" class="quick-action" data-goto="templates"><span aria-hidden="true">📄</span><strong>Templates</strong><small>Reusable subject &amp; body</small></button>
+            <button type="button" class="quick-action" data-goto="history"><span aria-hidden="true">🕘</span><strong>History</strong><small>Real campaigns &amp; results</small></button>
+            <button type="button" class="quick-action" data-goto="settings"><span aria-hidden="true">⚙️</span><strong>Settings</strong><small>Theme, lock, sending pace</small></button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== Bulk Email wizard ===== -->
+      <section id="page-bulk" class="page" aria-label="Bulk email wizard" hidden>
+        <div id="draftBanner" class="draft-banner" hidden>
+          <div><strong>📝 Draft found</strong><div class="muted small" id="draftInfo">You have an unsaved campaign draft from earlier. <span class="ar">وجدنا مسودة محفوظة تلقائيًا.</span></div></div>
+          <div class="btn-row" style="margin:0">
+            <button id="draftRestoreBtn" type="button" class="primary-btn">Restore draft</button>
+            <button id="draftDiscardBtn" type="button" class="ghost-btn">Discard</button>
+          </div>
+        </div>
+        <div id="resumeBanner" class="draft-banner" hidden>
+          <div><strong>↩ Resuming a campaign</strong><div class="muted small" id="resumeInfo"></div></div>
+          <button id="resumeDismissBtn" type="button" class="ghost-btn">Dismiss</button>
+        </div>
+
+        <nav class="wizard-steps" aria-label="Campaign steps">
+          <button type="button" class="wstep active" data-step="1"><span class="num">1</span><span><strong>Recipients</strong><small>المستلمون</small></span></button>
+          <button type="button" class="wstep" data-step="2"><span class="num">2</span><span><strong>Message</strong><small>الرسالة</small></span></button>
+          <button type="button" class="wstep" data-step="3"><span class="num">3</span><span><strong>Attachments</strong><small>المرفقات</small></span></button>
+          <button type="button" class="wstep" data-step="4"><span class="num">4</span><span><strong>Review &amp; Send</strong><small>المراجعة والإرسال</small></span></button>
+        </nav>
+
+        <!-- Step 1: Recipients -->
+        <div class="wpanel" id="wstep-1">
+          <article class="card glass">
+            <div class="card-head"><h3>Step 1 · Who receives this email?</h3><span id="recipientCount" class="pill">0 recipients</span></div>
+            <p class="hint">Choose the easiest way for you. <span class="ar">اختر أسهل طريقة: ارفع ملف Excel أو CSV، أو الصق الإيميلات، أو اكتبها يدويًا. سيتم حذف التكرارات وتنبيهك للإيميلات غير الصحيحة تلقائيًا.</span></p>
+            <div class="source-tabs" role="tablist" aria-label="Recipient source">
+              <button type="button" class="source-tab active" data-source="file" role="tab" aria-selected="true">📁 File (CSV / Excel / TSV / TXT)</button>
+              <button type="button" class="source-tab" data-source="paste" role="tab" aria-selected="false">📋 Paste emails / table</button>
+              <button type="button" class="source-tab" data-source="manual" role="tab" aria-selected="false">✍️ Manual entry</button>
+            </div>
+
+            <div id="source-file" class="source-panel">
+              <div id="recipientDropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop a CSV, Excel, TSV or TXT file here, or press Enter to choose a file">
+                <span class="dz-icon" aria-hidden="true">📥</span>
+                <strong>Drag &amp; drop your file here</strong>
+                <p class="muted">CSV, Excel (.xlsx), TSV or TXT — or</p>
+                <button id="importCsvBtn" type="button" class="primary-btn">Choose file…</button>
+                <input id="csvFileInput" type="file" accept=".csv,.xlsx,.tsv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden aria-label="Choose recipients file">
+              </div>
+              <div class="btn-row">
+                <button id="templateDownloadBtn" type="button" class="secondary-btn">⬇ Download ready template (CSV)</button>
+                <span class="hint">Template columns: <code>email, name, attachment</code> — fill it in Excel, save, then drop it above. <span class="ar">حمّل القالب الجاهز واملأه ثم ارفعه.</span></span>
+              </div>
+              <p id="csvInfo" class="hint" aria-live="polite"></p>
+            </div>
+
+            <div id="source-paste" class="source-panel" hidden>
+              <label for="pasteText">Paste emails or a table copied from Excel</label>
+              <textarea id="pasteText" rows="7" spellcheck="false" placeholder="ahmed@example.com&#10;sara@example.com, Sara&#10;…or paste rows copied from Excel (with headers email / name / attachment)"></textarea>
+              <div class="btn-row"><button id="pasteParseBtn" type="button" class="primary-btn">Add these recipients</button></div>
+            </div>
+
+            <div id="source-manual" class="source-panel" hidden>
+              <div class="form-grid">
+                <div><label for="manualName">Name</label><input id="manualName" type="text" placeholder="Full name"></div>
+                <div><label for="manualEmail">Email</label><input id="manualEmail" type="email" placeholder="name@example.com"></div>
+                <div><label for="manualAttachment">Attachment path (optional)</label><input id="manualAttachment" type="text" placeholder="C:\Files\certificate.pdf"></div>
+              </div>
+              <div class="btn-row"><button id="manualAddBtn" type="button" class="primary-btn">Add recipient</button></div>
+              <label for="recipientsText">Or type several, one per line (<code>email, Name</code>)</label>
+              <textarea id="recipientsText" rows="4" spellcheck="false" placeholder="ahmed@example.com, Ahmed&#10;sara@example.com, Sara"></textarea>
+              <div class="btn-row"><button id="manualParseBtn" type="button" class="secondary-btn">Add typed recipients</button></div>
+            </div>
+
+            <div id="mappingBox" hidden>
+              <h4 class="spaced">Match your columns <span class="ar">طابق أعمدة ملفك</span></h4>
+              <p class="hint">We guessed the columns automatically — change them if needed, then apply. Extra columns become <code>{{placeholders}}</code> in your message.</p>
+              <div class="mapping-grid">
+                <div><label for="mapEmail">Email column *</label><select id="mapEmail"></select></div>
+                <div><label for="mapName">Name column</label><select id="mapName"></select></div>
+                <div><label for="mapAttachment">Attachment column</label><select id="mapAttachment"></select></div>
+              </div>
+              <div class="btn-row"><button id="applyMappingBtn" type="button" class="secondary-btn">Apply column matching</button></div>
+            </div>
+          </article>
+
+          <article class="card glass" id="cleanupCard">
+            <div class="card-head"><h3>Cleanup summary</h3>
+              <div class="btn-row" style="margin:0">
+                <button id="validateAttachBtn" type="button" class="secondary-btn">Validate attachments</button>
+                <button id="clearRecipientsBtn" type="button" class="ghost-btn">Clear all</button>
+              </div>
+            </div>
+            <div class="summary-pills" aria-live="polite">
+              <div class="summary-pill good"><strong id="sumValid">0</strong><span>Valid recipients ✓</span></div>
+              <div class="summary-pill warn"><strong id="sumDuplicates">0</strong><span>Duplicates removed</span></div>
+              <div class="summary-pill bad"><strong id="sumInvalid">0</strong><span>Invalid emails</span></div>
+              <div class="summary-pill"><strong id="sumTotal">0</strong><span>Total rows read</span></div>
+            </div>
+            <p id="validationSummary" class="hint" aria-live="polite"></p>
+            <div id="invalidBox" class="invalid-list" hidden>
+              <strong>⚠ Invalid emails (they will not be sent to):</strong>
+              <ul id="invalidList"></ul>
+            </div>
+            <div id="recipientTableWrap" class="table-wrap" hidden>
+              <table class="data-table" aria-label="Recipients preview — you can edit or remove rows">
+                <thead><tr><th>#</th><th>Email</th><th>Name</th><th>Attachment (per row)</th><th>Status</th><th><span class="sr-only">Remove</span></th></tr></thead>
+                <tbody id="recipientTableBody"></tbody>
+              </table>
+            </div>
+            <div id="recipientsEmpty" class="empty-state compact">
+              <span aria-hidden="true">👥</span><strong>No recipients yet</strong>
+              <p>Drop a file above, paste emails, or add them manually. A preview with cleanup results will appear here.</p>
+            </div>
+          </article>
+          <div class="wizard-nav"><span></span><button type="button" class="primary-btn big" data-next-step="2">Next: Message →</button></div>
+        </div>
+
+        <!-- Step 2: Message -->
+        <div class="wpanel" id="wstep-2" hidden>
+          <article class="card glass">
+            <div class="card-head"><h3>Step 2 · Your message</h3></div>
+            <label for="bulkAccount">Send via (account)</label>
+            <select id="bulkAccount">
+              <option value="microsoft">Microsoft (Graph) — recommended for Outlook / Microsoft 365</option>
+              <option value="outlook">Outlook SMTP (app password)</option>
+              <option value="gmail">Gmail SMTP (app password)</option>
+              <option value="custom">Custom SMTP server</option>
+            </select>
+            <p id="bulkAccountHint" class="hint" aria-live="polite"></p>
+            <button type="button" class="secondary-btn" data-goto="accounts">Set up accounts</button>
+            <label for="subjectInput">Subject <span class="ar">عنوان الرسالة</span></label>
+            <input id="subjectInput" type="text" placeholder="Hello {{name}} — your document is ready">
+            <div id="placeholderChips" class="chips" aria-label="Available placeholders — click to insert"></div>
+            <label for="bodyInput">Body <span class="ar">نص الرسالة</span></label>
+            <textarea id="bodyInput" rows="10" placeholder="Dear {{name}},&#10;&#10;Please find your file attached."></textarea>
+            <label class="check-row"><input id="htmlToggle" type="checkbox"> <span>Body is HTML <small class="muted">(unchecked = plain text, line breaks kept)</small></span></label>
+            <div class="form-grid">
+              <div><label for="ccInput">CC</label><input id="ccInput" type="text" placeholder="cc@example.com"></div>
+              <div><label for="bccInput">BCC</label><input id="bccInput" type="text" placeholder="bcc@example.com"></div>
+              <div><label for="replyToInput">Reply-To</label><input id="replyToInput" type="text" placeholder="replies@example.com"></div>
+              <div><label for="delayInput">Delay between emails (ms)</label><input id="delayInput" type="number" min="0" step="100" value="2000"></div>
+            </div>
+            <p class="hint">Use placeholders like <code>{{name}}</code> — each recipient gets their own values from the file columns. <span class="ar">استخدم {{name}} ليصل كل مستلم باسمه تلقائيًا.</span></p>
+            <div class="btn-row"><button id="previewBtn" type="button" class="ghost-btn">Preview first email</button></div>
+            <div id="previewBox" class="preview-box" hidden aria-live="polite"></div>
+          </article>
+          <div class="wizard-nav">
+            <button type="button" class="ghost-btn" data-next-step="1">← Back: Recipients</button>
+            <button type="button" class="primary-btn big" data-next-step="3">Next: Attachments →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Attachments -->
+        <div class="wpanel" id="wstep-3" hidden>
+          <article class="card glass">
+            <div class="card-head"><h3>Step 3 · Attachments</h3><span class="muted small">Optional — skip if you have none</span></div>
+            <h4>Shared attachments <span class="ar">مرفقات للجميع</span></h4>
+            <p class="hint">These files go to every recipient.</p>
+            <div id="sharedDropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop shared attachment files here, or press Enter to choose files">
+              <span class="dz-icon" aria-hidden="true">📎</span>
+              <strong>Drag &amp; drop shared files here</strong>
+              <p class="muted">or</p>
+              <button id="sharedAttachBtn" type="button" class="primary-btn">Choose files…</button>
+              <input id="sharedFileInput" type="file" multiple hidden aria-label="Choose shared attachment files">
+            </div>
+            <ul id="sharedAttachList" class="attach-list"></ul>
+
+            <h4 class="spaced">Personal attachment for each recipient <span class="ar">مرفق خاص لكل مستلم</span></h4>
+            <p class="hint">Three easy ways: (1) an <code>attachment</code> column with a file path per row, (2) pick a folder and we match files by name/email, (3) upload a ZIP and we match the files inside it. <span class="ar">اختر مجلدًا أو ملف ZIP وسنطابق كل ملف مع صاحبه تلقائيًا بالاسم أو الإيميل.</span></p>
+            <div class="btn-row">
+              <button id="folderMatchBtn" type="button" class="secondary-btn">📁 Choose folder &amp; auto-match</button>
+              <input id="folderInput" type="file" webkitdirectory multiple hidden aria-label="Choose folder of attachments">
+              <button id="zipMatchBtn" type="button" class="secondary-btn">🗜 Choose ZIP &amp; auto-match</button>
+              <input id="zipFileInput" type="file" accept=".zip,application/zip" hidden aria-label="Choose ZIP file of attachments">
+              <button id="validateAttachBtn2" type="button" class="ghost-btn">Re-validate</button>
+            </div>
+            <p id="matchInfo" class="hint" aria-live="polite"></p>
+            <div class="summary-pills" aria-live="polite">
+              <div class="summary-pill good"><strong id="attachReady">0</strong><span>Attachments ready ✓</span></div>
+              <div class="summary-pill bad"><strong id="attachMissing">0</strong><span>Missing / unmatched</span></div>
+              <div class="summary-pill"><strong id="attachNone">0</strong><span>Without personal file</span></div>
+            </div>
+            <div id="attachPreviewWrap" class="table-wrap" hidden>
+              <table class="data-table" aria-label="Per-recipient attachment status">
+                <thead><tr><th>Email</th><th>Personal attachment</th><th>Status</th></tr></thead>
+                <tbody id="attachPreviewBody"></tbody>
+              </table>
+            </div>
+            <p class="hint">Microsoft Graph inline attachments are limited to about 3&nbsp;MB total per email. Large files: use SMTP, or send a download link in the message.</p>
+          </article>
+          <div class="wizard-nav">
+            <button type="button" class="ghost-btn" data-next-step="2">← Back: Message</button>
+            <button type="button" class="primary-btn big" data-next-step="4">Next: Review →</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Review & send -->
+        <div class="wpanel" id="wstep-4" hidden>
+          <article class="card glass">
+            <div class="card-head"><h3>Step 4 · Review before sending</h3><button id="reviewRefreshBtn" type="button" class="ghost-btn">↻ Refresh review</button></div>
+            <div class="review-grid" aria-live="polite">
+              <div class="review-item"><span>Sending account / method</span><strong id="revAccount">—</strong></div>
+              <div class="review-item"><span>Valid recipients</span><strong id="revValid">0</strong></div>
+              <div class="review-item"><span>Invalid / duplicates removed</span><strong id="revInvalidDup">0 / 0</strong></div>
+              <div class="review-item"><span>Attachments ready / missing</span><strong id="revAttach">0 / 0</strong></div>
+              <div class="review-item"><span>Subject</span><strong id="revSubject">—</strong></div>
+              <div class="review-item"><span>Estimated time</span><strong id="revEta">—</strong></div>
+            </div>
+            <div id="reviewWarnings" style="margin-top:14px"></div>
+            <h4 class="spaced">Send a test first (recommended)</h4>
+            <p class="hint">Send one copy to yourself to check how it looks. <span class="ar">أرسل نسخة تجريبية لنفسك أولًا للتأكد من الشكل.</span></p>
+            <div class="form-grid">
+              <div><label for="testEmail">Test email address</label><input id="testEmail" type="email" placeholder="your@email.com"></div>
+            </div>
+            <div class="btn-row"><button id="testSendBtn" type="button" class="secondary-btn">Send test email</button><span id="testSendMsg" class="hint" aria-live="polite"></span></div>
+          </article>
+
+          <article class="card glass send-card">
+            <div class="card-head"><h3>Send campaign</h3><span id="sendProgressText" class="muted small" aria-live="polite">Ready when you are.</span></div>
+            <div class="progress" role="progressbar" aria-label="Sending progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sendProgress"><div id="sendProgressBar"></div></div>
+            <div class="btn-row">
+              <button id="sendBtn" type="button" class="primary-btn big">🚀 Send to all valid recipients</button>
+              <button id="stopBtn" type="button" class="danger-btn" disabled>Stop sending</button>
+            </div>
+            <div id="sendLog" class="send-log" aria-live="polite" aria-label="Sending log"></div>
+          </article>
+          <div class="wizard-nav"><button type="button" class="ghost-btn" data-next-step="3">← Back: Attachments</button><span></span></div>
+        </div>
+      </section>
+
+      <!-- ===== Accounts ===== -->
+      <section id="page-accounts" class="page" aria-label="Accounts" hidden>
+        <article class="card glass account-hero">
+          <div>
+            <span class="pill pill-good">Recommended · الطريقة الموصى بها</span>
+            <h3>Microsoft sign-in — one click</h3>
+            <p>Sign in with your Outlook / Microsoft 365 account (including work or school accounts like <code>@edf.edu.eg</code>). No password is typed into AZS Mail and no app password is needed. <span class="ar-block">تسجيل دخول مايكروسوفت بضغطة واحدة: ستفتح نافذة مايكروسوفت الرسمية لتسجيل الدخول والموافقة على إرسال البريد باسمك. كلمة المرور لا تُكتب داخل البرنامج أبدًا.</span></p>
+            <div id="msStatusBox" class="status-box" aria-live="polite">Checking Microsoft connection…</div>
+            <div class="btn-row">
+              <button id="msLoginBtn" type="button" class="primary-btn big">Sign in with Microsoft</button>
+              <button id="msLogoutBtn" type="button" class="ghost-btn" hidden>Sign out</button>
+            </div>
+            <p id="msLoginMsg" class="hint" aria-live="polite"></p>
+            <label for="msAccountType">Account type</label>
+            <select id="msAccountType">
+              <option value="common">Any Microsoft account (personal, work or school)</option>
+              <option value="organizations">Work or school only</option>
+              <option value="consumers">Personal Outlook / Hotmail only</option>
+            </select>
+          </div>
+          <div class="consent-box">
+            <h4>About consent &amp; admin approval · الموافقة وموافقة المسؤول</h4>
+            <p class="ar-block">عند تسجيل الدخول قد تطلب مايكروسوفت موافقتك على أن يرسل البرنامج البريد باسمك — هذه موافقة عادية وآمنة ويمكنك إلغاؤها لاحقًا من حسابك.</p>
+            <p class="ar-block">إذا ظهرت رسالة «يلزم موافقة المسؤول» (Admin approval required) فهذا قرار من إدارة جهتك (مثل إدارة تقنية المعلومات)، ولا يستطيع أي برنامج تجاوزه. الحل: اطلب من مسؤول النظام الموافقة على التطبيق، أو استخدم طريقة «كلمة مرور التطبيقات» عبر SMTP بالأسفل إن كانت مفعّلة لحسابك.</p>
+            <p class="muted small">English: If your organisation requires admin consent, only your IT admin can approve the app — AZS Mail cannot and will not bypass tenant policy. The SMTP app-password route below is the supported alternative when your admin allows it.</p>
+          </div>
+        </article>
+
+        <div class="two-col">
+          <article class="card glass">
+            <h3>Device code sign-in</h3>
+            <p class="muted">Use this if the normal sign-in window does not work. You get a short code to type on Microsoft's official page. <span class="ar-block">إذا لم تعمل نافذة تسجيل الدخول العادية، استخدم كود الجهاز: انسخ الكود وافتح صفحة مايكروسوفت الرسمية والصقه هناك.</span></p>
+            <div class="btn-row"><button id="deviceStartBtn" type="button" class="secondary-btn">Get device code</button></div>
+            <div id="devicePanel" hidden>
+              <p class="hint">Your code:</p>
+              <div class="device-code" id="deviceCodeText" tabindex="0" aria-label="Device code"></div>
+              <div class="btn-row">
+                <button id="deviceCopyBtn" type="button" class="secondary-btn">Copy code</button>
+                <button id="deviceOpenBtn" type="button" class="primary-btn">Open Microsoft page</button>
+                <button id="deviceCancelBtn" type="button" class="ghost-btn">Cancel</button>
+              </div>
+              <p id="deviceStatus" class="hint" aria-live="polite"><span class="spinner" aria-hidden="true"></span> Waiting for you to finish signing in…</p>
+            </div>
+            <p id="deviceMsg" class="hint" aria-live="polite"></p>
+          </article>
+
+          <article class="card glass">
+            <h3>Outlook SMTP — app password</h3>
+            <p class="muted">Settings are filled automatically (<code>smtp.office365.com</code>, port 587, STARTTLS). You need an <em>app password</em> from your Microsoft account security page — your normal password will not work here. <span class="ar-block">تحتاج «كلمة مرور تطبيقات» من إعدادات أمان حساب مايكروسوفت، وليس كلمة المرور العادية. إذا كانت جهتك قد أغلقت هذه الطريقة فلن تعمل، وعندها استخدم تسجيل دخول مايكروسوفت بالأعلى.</span></p>
+            <label for="outlookEmail">Outlook / Microsoft 365 email</label>
+            <input id="outlookEmail" type="email" autocomplete="username" placeholder="you@outlook.com">
+            <label for="outlookPass">App password</label>
+            <div class="pass-row"><input id="outlookPass" type="password" autocomplete="off" placeholder="App password (never saved)"><button type="button" class="ghost-btn toggle-pass" data-target="outlookPass" aria-label="Show or hide app password">Show</button></div>
+            <div class="btn-row">
+              <button id="outlookTestBtn" type="button" class="secondary-btn">Test connection</button>
+              <button id="outlookUseBtn" type="button" class="primary-btn">Use for sending</button>
+            </div>
+            <p id="outlookMsg" class="hint" aria-live="polite"></p>
+          </article>
+
+          <article class="card glass">
+            <h3>Gmail SMTP — app password</h3>
+            <p class="muted">Automatic settings (<code>smtp.gmail.com</code>, port 465, SSL). Create an app password in your Google Account (2-Step Verification must be on). <span class="ar-block">أنشئ «كلمة مرور تطبيقات» من حساب جوجل بعد تفعيل التحقق بخطوتين.</span></p>
+            <label for="gmailEmail">Gmail address</label>
+            <input id="gmailEmail" type="email" autocomplete="username" placeholder="you@gmail.com">
+            <label for="gmailPass">App password</label>
+            <div class="pass-row"><input id="gmailPass" type="password" autocomplete="off" placeholder="App password (never saved)"><button type="button" class="ghost-btn toggle-pass" data-target="gmailPass" aria-label="Show or hide Gmail app password">Show</button></div>
+            <div class="btn-row">
+              <button id="gmailTestBtn" type="button" class="secondary-btn">Test connection</button>
+              <button id="gmailUseBtn" type="button" class="primary-btn">Use for sending</button>
+            </div>
+            <p id="gmailMsg" class="hint" aria-live="polite"></p>
+          </article>
+
+          <article class="card glass">
+            <h3>Custom SMTP server</h3>
+            <p class="muted">For any other provider. Ask your provider for the host, port and security type.</p>
+            <div class="form-grid">
+              <div><label for="customHost">Host</label><input id="customHost" type="text" placeholder="smtp.example.com"></div>
+              <div><label for="customPort">Port</label><input id="customPort" type="number" min="1" max="65535" value="587"></div>
+              <div><label for="customSecure">Security</label>
+                <select id="customSecure"><option value="starttls">STARTTLS (587)</option><option value="ssl">SSL/TLS (465)</option><option value="none">None (25)</option></select></div>
+              <div><label for="customFrom">From address (optional)</label><input id="customFrom" type="email" placeholder="you@example.com"></div>
+              <div><label for="customUser">Username</label><input id="customUser" type="text" autocomplete="username"></div>
+              <div><label for="customPass">Password</label>
+                <div class="pass-row"><input id="customPass" type="password" autocomplete="off" placeholder="Never saved"><button type="button" class="ghost-btn toggle-pass" data-target="customPass" aria-label="Show or hide SMTP password">Show</button></div></div>
+            </div>
+            <div class="btn-row">
+              <button id="customTestBtn" type="button" class="secondary-btn">Test connection</button>
+              <button id="customUseBtn" type="button" class="primary-btn">Use for sending</button>
+            </div>
+            <p id="customMsg" class="hint" aria-live="polite"></p>
+          </article>
+        </div>
+        <p class="hint">Passwords are kept only in memory while the app is open and are never saved to disk. Microsoft tokens are encrypted by the app when your system supports it. Advanced options (custom Microsoft Client ID) live in Settings → Advanced.</p>
+      </section>
+
+      <!-- ===== Contacts ===== -->
+      <section id="page-contacts" class="page" aria-label="Contacts" hidden>
+        <article class="card glass">
+          <div class="card-head"><h3>Contacts</h3><span id="contactsCount" class="pill">0 contacts</span></div>
+          <div class="toolbar">
+            <input id="contactSearch" type="search" placeholder="Search contacts…" aria-label="Search contacts">
+            <button id="contactsImportBtn" type="button" class="secondary-btn">Import CSV</button>
+            <button id="contactsExportBtn" type="button" class="ghost-btn">Export CSV</button>
+            <button id="contactsUseBtn" type="button" class="primary-btn">Use selected in Bulk Email</button>
+            <input id="contactsFileInput" type="file" accept=".csv,text/csv,text/plain" hidden aria-label="Choose contacts CSV file">
+          </div>
+          <div class="form-grid">
+            <div><label for="contactName">Name</label><input id="contactName" type="text" placeholder="Full name"></div>
+            <div><label for="contactEmail">Email</label><input id="contactEmail" type="email" placeholder="name@example.com"></div>
+          </div>
+          <div class="btn-row"><button id="addContactBtn" type="button" class="secondary-btn">Add contact</button>
+          <button id="contactsSelectAllBtn" type="button" class="ghost-btn">Select / clear all shown</button></div>
+          <div id="contactsList" class="list-rows"></div>
+          <div id="contactsEmpty" class="empty-state compact" hidden>
+            <span aria-hidden="true">👥</span><strong>No contacts yet</strong>
+            <p>Add a contact above or import a CSV with <code>name</code> and <code>email</code> columns. Contacts stay on this device.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== Templates ===== -->
+      <section id="page-templates" class="page" aria-label="Templates" hidden>
+        <div class="two-col">
+          <article class="card glass">
+            <div class="card-head"><h3 id="tplEditorTitle">New template</h3><button id="tplNewBtn" type="button" class="ghost-btn">New</button></div>
+            <label for="tplName">Template name</label>
+            <input id="tplName" type="text" placeholder="e.g. Certificate delivery">
+            <label for="tplSubject">Subject</label>
+            <input id="tplSubject" type="text" placeholder="Hello {{name}}">
+            <label for="tplBody">Body</label>
+            <textarea id="tplBody" rows="9" placeholder="Dear {{name}}, …"></textarea>
+            <label class="check-row"><input id="tplHtml" type="checkbox"> <span>Body is HTML</span></label>
+            <div class="btn-row"><button id="tplSaveBtn" type="button" class="primary-btn">Save template</button></div>
+            <p class="hint">Placeholders like <code>{{name}}</code> are filled from your CSV columns when sending. Templates are stored locally on this device.</p>
+          </article>
+          <article class="card glass">
+            <div class="card-head"><h3>Saved templates</h3></div>
+            <div id="tplList" class="list-rows"></div>
+            <div id="tplEmpty" class="empty-state compact" hidden>
+              <span aria-hidden="true">📄</span><strong>No templates yet</strong>
+              <p>Create your first template on the left, then apply it to any campaign in one click.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== History ===== -->
+      <section id="page-history" class="page" aria-label="History" hidden>
+        <article class="card glass">
+          <div class="card-head"><h3>Campaign history</h3><span id="historySummary" class="muted small"></span></div>
+          <div class="toolbar">
+            <input id="historySearch" type="search" placeholder="Search subject, account, recipient…" aria-label="Search history">
+            <select id="historyFilter" aria-label="Filter history">
+              <option value="all">All campaigns</option>
+              <option value="microsoft">Microsoft (Graph)</option>
+              <option value="smtp">SMTP</option>
+              <option value="failed">With failures</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button id="historyExportBtn" type="button" class="secondary-btn">Export</button>
+            <button id="historyClearBtn" type="button" class="danger-ghost-btn">Clear history</button>
+          </div>
+          <div id="historyList" class="list-rows"></div>
+          <div id="historyEmpty" class="empty-state compact" hidden>
+            <span aria-hidden="true">🕘</span><strong>No campaigns yet</strong>
+            <p>Real campaigns you send will appear here with per-recipient results. History is stored only on this device.</p>
+            <button type="button" class="primary-btn" data-goto="bulk">Send your first campaign</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===== Settings ===== -->
+      <section id="page-settings" class="page" aria-label="Settings" hidden>
+        <div class="two-col">
+          <article class="card glass">
+            <h3>Profile &amp; appearance</h3>
+            <label for="setProfileName">Profile name</label>
+            <input id="setProfileName" type="text" value="Ahmed Zarea">
+            <label for="setTheme">Theme</label>
+            <select id="setTheme"><option value="light">Light (blue glass)</option><option value="dark">Dark</option></select>
+            <h3 class="spaced">Sending pace</h3>
+            <div class="form-grid">
+              <div><label for="setDelay">Delay between emails (ms)</label><input id="setDelay" type="number" min="0" step="100" value="2000"></div>
+              <div><label for="setPace">Max emails per minute</label><input id="setPace" type="number" min="1" max="120" value="30"></div>
+            </div>
+            <p class="hint">Microsoft / Outlook accounts are limited to about 30 messages per minute — AZS Mail paces sending to respect that.</p>
+            <div class="btn-row"><button id="settingsSaveBtn" type="button" class="primary-btn">Save settings</button></div>
+            <p id="settingsMsg" class="hint" aria-live="polite"></p>
+          </article>
+
+          <article class="card glass">
+            <h3>Lock &amp; security</h3>
+            <p class="muted">The fixed <strong>activation code</strong> always opens AZS Mail and remains your master / recovery entry. You may optionally set a <strong>personal lock code</strong> for everyday use. <span class="ar-block">كود التفعيل الثابت يفتح التطبيق دائمًا ويبقى وسيلة الدخول الرئيسية/الاسترداد. يمكنك اختياريًا تعيين كود قفل شخصي للاستخدام اليومي.</span></p>
+            <label for="setAutoLock">Auto-lock after inactivity</label>
+            <select id="setAutoLock">
+              <option value="0">Never</option><option value="5">5 minutes</option><option value="10">10 minutes</option>
+              <option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option>
+            </select>
+            <div class="btn-row"><button id="lockNowBtn" type="button" class="secondary-btn">🔒 Lock now</button></div>
+            <h4 class="spaced">Set / change personal lock code</h4>
+            <label for="curCode">Current code (activation or personal)</label>
+            <div class="pass-row"><input id="curCode" type="password" autocomplete="current-password" placeholder="Current code"><button type="button" class="ghost-btn toggle-pass" data-target="curCode" aria-label="Show or hide current code">Show</button></div>
+            <label for="newCode">New personal code</label>
+            <div class="pass-row"><input id="newCode" type="password" autocomplete="new-password" placeholder="At least 6 characters — longer is stronger"><button type="button" class="ghost-btn toggle-pass" data-target="newCode" aria-label="Show or hide new code">Show</button></div>
+            <label for="newCodeConfirm">Confirm new personal code</label>
+            <input id="newCodeConfirm" type="password" autocomplete="new-password" placeholder="Type the new code again">
+            <div class="btn-row"><button id="changeCodeBtn" type="button" class="primary-btn">Save personal code</button></div>
+            <p id="changeCodeMsg" class="hint" aria-live="polite"></p>
+          </article>
+
+          <article class="card glass">
+            <details id="advancedDetails">
+              <summary><strong>Advanced</strong> <span class="muted small">— only if you know what you are doing</span></summary>
+              <p class="muted">AZS Mail already includes a Microsoft app registration, so most people never need this. Only enter a custom Microsoft Client ID if your organisation registered its own app for you. <span class="ar-block">البرنامج يحتوي أصلًا على تسجيل تطبيق مايكروسوفت جاهز، فلا تحتاج هذا الخيار إلا إذا سجّلت جهتك تطبيقًا خاصًا بها.</span></p>
+              <label for="setClientId">Custom Microsoft Client ID (optional)</label>
+              <input id="setClientId" type="text" spellcheck="false" placeholder="Leave empty to use the built-in app">
+              <label for="setTenant">Tenant (optional)</label>
+              <input id="setTenant" type="text" spellcheck="false" placeholder="common">
+              <div class="btn-row"><button id="advancedSaveBtn" type="button" class="secondary-btn">Save advanced settings</button></div>
+              <p id="advancedMsg" class="hint" aria-live="polite"></p>
+            </details>
+          </article>
+
+          <article class="card glass">
+            <h3>Data</h3>
+            <p class="muted">History, contacts and templates are stored locally on this device. Passwords are never saved. Microsoft tokens are encrypted when your system supports it.</p>
+            <div class="btn-row">
+              <button id="settingsExportBtn" type="button" class="secondary-btn">Export history</button>
+              <button id="settingsClearBtn" type="button" class="danger-ghost-btn">Clear history</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== About ===== -->
+      <section id="page-about" class="page" aria-label="About" hidden>
+        <article class="card glass about-card">
+          <span class="logo-wrap big"><img src="../assets/logo.png" alt="AZS Mail logo" class="logo-img"><span class="logo-fallback" aria-hidden="true">AZS</span></span>
+          <h3>AZS Mail v2.0.0</h3>
+          <p class="muted">Personalised bulk email with CSV recipients, placeholders, per-recipient and shared attachments — via Microsoft Graph, Outlook, Gmail or custom SMTP.</p>
+          <p>Created for <strong>Ahmed Zarea</strong>.</p>
+          <ul class="about-list">
+            <li>🔒 Activation-code lock, optional personal code, auto-lock and lockout protection.</li>
+            <li>📊 Dashboard and history show only your real local sending data — no invented numbers.</li>
+            <li>🔐 Passwords are never saved; Microsoft sign-in uses the official Microsoft window.</li>
+            <li>⌨️ Press <kbd>Ctrl K</kbd> anywhere to search pages, contacts and templates.</li>
+          </ul>
+          <div class="btn-row">
+            <button type="button" class="primary-btn" data-goto="bulk">Start a campaign</button>
+            <button type="button" class="secondary-btn" data-goto="accounts">Connect an account</button>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
 </div>
-<script>
-const $=id=>document.getElementById(id);
-let csvRecipients=null,csvDir='',csvName='',folder=null,attachments=[],validation=[],failToasts=0,sending=false;
-const presets={gmail:['smtp.gmail.com',587,'starttls'],outlook:['smtp.office365.com',587,'starttls'],yahoo:['smtp.mail.yahoo.com',465,'ssl'],zoho:['smtp.zoho.com',465,'ssl']};
-const tips={
- gmail:'<b>Gmail tip:</b> use a 16-character <b>App Password</b> (Google Account &rarr; Security &rarr; App passwords), not your normal password &mdash; spaces are removed automatically. Keep the From address the same as your Gmail address. Sending is paced gently (about 90/min) to respect Gmail limits; a standard account allows roughly 500 recipients/day, Google Workspace up to 2,000/day.',
- outlook:'<b>Outlook tip:</b> STARTTLS on port 587 is set for you. If two-step verification is on, use an <b>app password</b>; for Microsoft 365, SMTP AUTH must be enabled for the mailbox. Sending is paced (about 45/min, 2 connections) to respect Microsoft throttling on long campaigns.',
- yahoo:'<b>Yahoo tip:</b> generate an <b>app password</b> in Yahoo Account Security and use it here.',
- zoho:'<b>Zoho tip:</b> if two-factor authentication is on, use an <b>application-specific password</b>.'};
-function showTip(){const t=tips[$('preset').value];$('providerTip').style.display=t?'block':'none';$('providerTip').innerHTML=t||'';}
-$('preset').onchange=e=>{const p=presets[e.target.value];if(p){$('host').value=p[0];$('port').value=p[1];$('secure').value=p[2];}showTip();save();};
-$('user').addEventListener('change',()=>{
-  const u=$('user').value.trim().toLowerCase();
-  if(!$('from').value.trim())$('from').value=$('user').value.trim();
-  let detected=null;
-  if(/@(gmail|googlemail)\.com$/.test(u))detected='gmail';
-  else if(/@(outlook|hotmail|live|msn)\./.test(u))detected='outlook';
-  else if(/@yahoo\./.test(u))detected='yahoo';
-  else if(/@zoho\./.test(u))detected='zoho';
-  if(detected&&$('preset').value!==detected){$('preset').value=detected;$('preset').onchange({target:$('preset')});
-    toast('Provider recognised','Set up for '+(detected==='gmail'?'Gmail':detected==='outlook'?'Outlook / Microsoft 365':detected)+' automatically.','info');}
-  save();});
-function toast(title,msg,type){
-  const box=$('toasts');
-  while(box.children.length>=4)box.removeChild(box.firstChild);
-  const icons={error:'!',success:'\u2713',info:'i',warn:'!'};
-  const el=document.createElement('div');el.className='toast '+(type||'info');
-  el.innerHTML='<div class="ic">'+(icons[type]||'i')+'</div><div><b></b><span></span></div>';
-  el.querySelector('b').textContent=title;el.querySelector('span').textContent=msg;
-  const dismiss=()=>{el.classList.add('hide');setTimeout(()=>el.remove(),320);};
-  el.onclick=dismiss;box.appendChild(el);
-  setTimeout(dismiss,type==='error'?9000:5500);
-}
-function log(msg,cls){
-  const box=$('log');const el=document.createElement('div');el.className=cls||'';
-  el.textContent='['+new Date().toLocaleTimeString()+'] '+msg;box.appendChild(el);
-  while(box.children.length>250)box.removeChild(box.firstChild);
-  box.scrollTop=box.scrollHeight;}
-function fail(title,msg){log(title+': '+msg,'err');toast(title,msg,'error');}
-function fmtSize(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB';}
-function fmtTime(ms){if(!ms||ms<1000)return 'a few seconds';const s=Math.round(ms/1000);
-  if(s<60)return s+'s';const m=Math.floor(s/60);return m+'m '+(s%60)+'s';}
-function splitSpecs(v){return String(v||'').split(/[;|]/).map(s=>s.trim().replace(/^["']|["']$/g,'')).filter(Boolean);}
-function parseCsv(text){
-  const rows=[];let row=[],cell='',q=false;
-  for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];
-    if(q){if(c==='"'&&n==='"'){cell+='"';i++;}else if(c==='"')q=false;else cell+=c;}
-    else if(c==='"')q=true;
-    else if(c===','){row.push(cell);cell='';}
-    else if(c==='\n'||c==='\r'){if(c==='\r'&&n==='\n')i++;row.push(cell);cell='';if(row.some(v=>v.trim()))rows.push(row);row=[];}
-    else cell+=c;}
-  row.push(cell);if(row.some(v=>v.trim()))rows.push(row);
-  if(rows.length<2)return[];
-  const head=rows[0].map(h=>h.trim().replace(/^\uFEFF/,''));
-  const emailKey=head.find(h=>/^(e-?mail|to|address)$/i.test(h))||head[0];
-  const attKey=head.find(h=>/^(attachment|attachments|file|files)$/i.test(h));
-  return rows.slice(1).map(r=>{const vars={};head.forEach((h,i)=>vars[h]=(r[i]||'').trim());
-    return{email:(vars[emailKey]||'').trim(),name:vars.name||vars.Name||'',vars,
-      attachmentSpecs:attKey?splitSpecs(vars[attKey]):[]};})
-    .filter(r=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email));
-}
-function manualRecipients(){
-  return $('manual').value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean).map(s=>{
-    const m=s.match(/^(.*?)<([^>]+)>$/);
-    const email=m?m[2].trim():s,name=m?m[1].trim():'';
-    return{email,name,vars:{name,email},attachmentSpecs:[]};})
-    .filter(r=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email));
-}
-function recipients(){return csvRecipients&&csvRecipients.length?csvRecipients:manualRecipients();}
-function refresh(){
-  $('stTotal').textContent=recipients().length;
-  $('stReady').textContent=validation.filter(v=>v.specs.length&&!v.missing.length).length;
-}
-async function validate(){
-  const list=csvRecipients||[];
-  if(!list.length){validation=[];renderPreview();refresh();return;}
-  validation=await window.azs.validateAttachments({recipients:list,csvDir,
-    folderDir:folder?folder.dir:'',folderFiles:folder?folder.files:[]});
-  renderPreview();refresh();
-  const withAtt=validation.filter(v=>v.specs.length);
-  const ready=withAtt.filter(v=>!v.missing.length).length;
-  const missing=withAtt.length-ready;
-  $('attachSummary').innerHTML=withAtt.length
-    ?('<b>'+ready+' of '+withAtt.length+'</b> rows have their attachment ready.'+(missing?' <span class="err"><b>'+missing+' missing</b> &mdash; check the file names, or choose their folder above.</span>':' <span class="ok">Every row will receive its own file.</span>'))
-    :'This CSV has no Attachment values, so only shared attachments will be sent.';
-  return missing;
-}
-function renderPreview(){
-  const list=csvRecipients||[];
-  $('previewWrap').style.display=list.length?'block':'none';
-  const tb=$('previewBody');tb.innerHTML='';
-  const frag=document.createDocumentFragment();
-  list.slice(0,200).forEach((r,i)=>{
-    const v=validation[i]||{specs:r.attachmentSpecs,missing:[]};
-    const tr=document.createElement('tr');
-    const status=!v.specs.length?'<span class="pill none">No file</span>'
-      :v.missing.length?'<span class="pill bad">Missing</span>':'<span class="pill ok">Ready</span>';
-    [String(i+1),r.name||'-',r.email,v.specs.length?v.specs.join(' ; '):'-'].forEach(t=>{
-      const td=document.createElement('td');td.textContent=t;tr.appendChild(td);});
-    const td=document.createElement('td');td.innerHTML=status;tr.appendChild(td);
-    frag.appendChild(tr);});
-  if(list.length>200){const tr=document.createElement('tr');
-    tr.innerHTML='<td colspan="5">Showing first 200 of '+list.length+' rows &mdash; all of them will be sent.</td>';frag.appendChild(tr);}
-  tb.appendChild(frag);
-}
-$('manual').oninput=refresh;
-$('csvBtn').onclick=async()=>{try{const f=await window.azs.pickCsv();if(!f)return;
-  csvRecipients=parseCsv(f.text);csvDir=f.dir||'';csvName=f.name;
-  const withAtt=csvRecipients.filter(r=>r.attachmentSpecs.length).length;
-  $('csvInfo').innerHTML=csvRecipients.length
-    ?('Loaded <b>'+csvRecipients.length+'</b> recipients from <b>'+csvName+'</b> &mdash; <b>'+withAtt+'</b> rows name their own attachment.')
-    :('No valid email rows found in '+csvName+'.');
-  log('CSV: '+csvRecipients.length+' recipients, '+withAtt+' with per-row attachments, from '+csvName,csvRecipients.length?'ok':'err');
-  if(csvRecipients.length)toast('CSV loaded',csvRecipients.length+' recipients, '+withAtt+' with their own attachment.','success');
-  else toast('No recipients found','Check that the CSV has an email column.','error');
-  const missing=await validate();
-  if(missing)toast('Some attachments are missing',missing+' row(s) could not find their file. Choose the attachments folder in step 4.','warn');
- }catch(e){fail('Could not load CSV',e.message);}};
-$('clearCsvBtn').onclick=async()=>{csvRecipients=null;csvDir='';validation=[];
-  $('csvInfo').textContent='No CSV loaded - manual recipients will be used.';
-  $('attachSummary').textContent='Load a CSV to see each row attachment status.';renderPreview();refresh();};
-$('sampleBtn').onclick=()=>{const csv='name,email,company,city,Attachment\nSara Ahmed,sara@example.com,Acme Ltd,Cairo,invoice-sara.pdf\nOmar Ali,omar@example.com,Globex,Dubai,invoice-omar.pdf\nLina Samy,lina@example.com,Initech,Alexandria,certificate-lina.pdf\n';
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='azs-recipients-sample.csv';a.click();
-  toast('Sample CSV downloaded','Put invoice-sara.pdf etc. next to the CSV, or choose their folder in step 4.','info');};
-$('folderBtn').onclick=async()=>{try{const f=await window.azs.pickFolder();if(!f)return;
-  folder=f;$('folderInfo').innerHTML='Looking in <b>'+f.dir+'</b> ('+f.files.length+' files found, including sub-folders).';
-  log('Attachments folder: '+f.dir+' ('+f.files.length+' files)','info');
-  const missing=await validate();
-  toast(missing?'Folder chosen, some files still missing':'Attachments folder ready',
-    f.files.length+' files found in '+f.name+(missing?'; '+missing+' row(s) still missing.':'.'),missing?'warn':'success');
- }catch(e){fail('Could not open folder',e.message);}};
-$('recheckBtn').onclick=async()=>{const missing=await validate();
-  toast('Files re-checked',missing?missing+' attachment(s) still missing.':'Everything is ready.','info');};
-$('attachBtn').onclick=async()=>{const files=await window.azs.pickAttachments();
-  files.forEach(f=>{if(!attachments.some(a=>a.path===f.path))attachments.push(f);});renderFiles();};
-function renderFiles(){$('attachList').innerHTML='';
-  attachments.forEach((f,i)=>{const d=document.createElement('div');d.className='file';
-    d.innerHTML='<span>&#128196;</span><span></span><small>'+fmtSize(f.size)+'</small>';
-    d.children[1].textContent=f.name;
-    const b=document.createElement('button');b.textContent='\u2715';b.title='Remove';
-    b.onclick=()=>{attachments.splice(i,1);renderFiles();};d.appendChild(b);$('attachList').appendChild(d);});}
-document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const t=$('body');
-  t.setRangeText(c.dataset.ph,t.selectionStart,t.selectionEnd,'end');t.focus();});
-function config(){return{provider:$('preset').value,host:$('host').value.trim(),port:Number($('port').value)||587,
-  secure:$('secure').value==='ssl',user:$('user').value.trim(),pass:$('pass').value,
-  fromName:$('fromName').value.trim(),from:$('from').value.trim()||$('user').value.trim(),
-  replyTo:$('replyTo').value.trim(),cc:$('cc').value.trim(),bcc:$('bcc').value.trim()};}
-$('testBtn').onclick=async()=>{log('Testing connection...','info');
-  try{const r=await window.azs.testConnection(config());
-    log(r.message,r.ok?'ok':'err');
-    toast(r.ok?'Connection verified':'Connection failed',r.message,r.ok?'success':'error');}
-  catch(e){fail('Connection failed',e.message);}};
-window.azs.onProgress(p=>{
-  $('barFill').style.width=Math.round(p.index/p.total*100)+'%';
-  $('stSent').textContent=p.sent;$('stFailed').textContent=p.failed;
-  $('eta').textContent=p.index+' of '+p.total+' processed \u00b7 '+p.sent+' sent \u00b7 '+p.failed+' failed'+(p.index<p.total?' \u00b7 about '+fmtTime(p.etaMs)+' left':'');
-  const att=p.attachments&&p.attachments.length?' [attached: '+p.attachments.join(', ')+']':'';
-  log((p.ok?'Sent to ':'FAILED ')+p.email+att+(p.error?' - '+p.error:'')+' ('+p.index+'/'+p.total+')',p.ok?'ok':'err');
-  if(!p.ok&&failToasts<3){failToasts++;toast('Could not send to '+p.email,p.error||'Unknown error','error');}
-  else if(p.index%500===0&&p.index<p.total)toast('Still going strong',p.index+' of '+p.total+' processed, '+p.sent+' sent so far.','info');
-});
-$('stopBtn').onclick=async()=>{await window.azs.cancelSend();
-  toast('Stopping','Finishing the emails already in progress, then stopping.','warn');
-  log('Stop requested by user.','err');};
-$('sendBtn').onclick=async()=>{
-  if(sending)return;
-  const list=recipients(),cfg=config();
-  if(!cfg.host||!cfg.from)return fail('Missing server details','Enter the SMTP host and sender email in step 1.');
-  if(!cfg.pass)return fail('Missing password','Enter your password or app password in step 1.');
-  if(!list.length)return fail('No recipients','Load a CSV or type addresses manually in step 2.');
-  if(!$('subject').value.trim()||!$('body').value.trim())return fail('Message is empty','Write a subject and a message body in step 3.');
-  if(csvRecipients&&csvRecipients.length){const missing=await validate();
-    if(missing&&!confirm(missing+' row(s) have a missing attachment and will be skipped. Continue sending to the rest?'))
-      return toast('Send cancelled','Fix the missing attachments first, then send again.','warn');}
-  sending=true;failToasts=0;
-  $('sendBtn').disabled=true;$('stopBtn').style.display='';
-  $('stSent').textContent='0';$('stFailed').textContent='0';$('barFill').style.width='0';$('eta').textContent='';
-  log('Sending to '+list.length+' recipient(s); per-row files from the Attachment column plus '+attachments.length+' shared file(s)...','info');
-  toast('Campaign started','Sending to '+list.length+' recipient(s). You can keep using the app; press Stop any time.','info');
-  try{const r=await window.azs.sendMail({config:cfg,recipients:list,subject:$('subject').value,
-    body:$('body').value,isHtml:$('isHtml').checked,attachments,delayMs:Number($('delay').value)||0,
-    csvDir,folderDir:folder?folder.dir:'',folderFiles:folder?folder.files:[]});
-    const msg=r.sent+' sent, '+r.failed+' failed, '+r.total+' total'+(r.cancelled?' (stopped by you)':'')+'.';
-    log('Finished: '+msg,r.failed?'err':'ok');
-    toast(r.cancelled?'Campaign stopped':(r.failed?'Campaign finished with some failures':'Campaign complete'),msg,r.failed?'warn':'success');
-  }catch(e){fail('Send error',e.message);}
-  sending=false;$('sendBtn').disabled=false;$('stopBtn').style.display='none';};
-const savedFields=['preset','host','port','secure','user','fromName','from','replyTo','cc','bcc','delay','subject'];
-function save(){const o={};savedFields.forEach(id=>o[id]=$(id).value);localStorage.setItem('azs-mail',JSON.stringify(o));}
-savedFields.forEach(id=>$(id).addEventListener('change',save));
-try{const o=JSON.parse(localStorage.getItem('azs-mail')||'{}');savedFields.forEach(id=>{if(o[id])$(id).value=o[id];});}catch(e){}
-showTip();refresh();
-window.addEventListener('error',e=>toast('Something went wrong',String(e.message||e.error||'Unexpected error'),'error'));
-</script>
+
+<!-- Command palette -->
+<div id="paletteModal" class="modal-backdrop" hidden>
+  <div class="modal glass" role="dialog" aria-modal="true" aria-label="Search">
+    <input id="paletteInput" type="search" placeholder="Search pages, actions, contacts, templates, history…" aria-label="Search">
+    <div id="paletteResults" class="palette-results" role="listbox" aria-label="Search results"></div>
+    <p class="hint">↑↓ to move · Enter to open · Esc to close</p>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<div id="confirmModal" class="modal-backdrop" hidden>
+  <div class="modal glass small-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmText" class="muted"></p>
+    <div class="btn-row end">
+      <button id="confirmNo" type="button" class="ghost-btn">Cancel</button>
+      <button id="confirmYes" type="button" class="danger-btn">Yes, continue</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite" aria-label="Notifications"></div>
+<script src="app.js"></script>
 </body>
 </html>
-
-<script>
-// ---- Microsoft OAuth2 + Graph UI (v1.4.0) ----
-(function(){
-  document.querySelectorAll('.version, footer').forEach(el=>{el.textContent=el.textContent.replace(/1\.3\.0/g,'1.4.0');});
-  const smtpCard=document.getElementById('smtp');
-  const panel=document.createElement('div');
-  panel.className='drop';panel.id='msPanel';
-  panel.innerHTML=
-    '<b>Microsoft account (OAuth2 + Microsoft Graph)</b>'+ 
-    '<p>Sign in once and send from Outlook, <b>@edf.edu.eg</b> or <b>@*.onmicrosoft.com</b> accounts through Microsoft Graph - <b>no app password and no SMTP AUTH needed</b>. You need an Azure app registration Client ID (see the README): redirect URI <code>http://localhost:8765/</code>, public client flows enabled, delegated permissions <code>User.Read</code> and <code>Mail.Send</code>. Your organisation may need admin consent.</p>'+ 
-    '<div class="grid2"><div><label>Azure Client ID</label><input id="msClientId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></div>'+ 
-    '<div><label>Tenant</label><select id="msTenant"><option value="common">common (personal + work/school)</option><option value="organizations">organizations (work/school only)</option><option value="consumers">consumers (personal Outlook only)</option><option value="edf.edu.eg">edf.edu.eg</option></select></div></div>'+ 
-    '<div class="btns"><button class="btn" id="msLoginBtn">Sign in with Microsoft</button>'+ 
-    '<button class="btn ghost" id="msLogoutBtn" style="display:none">Sign out</button></div>'+ 
-    '<div class="summary" id="msStatus">Not signed in to Microsoft.</div>'+ 
-    '<label>Sending method</label><div class="btns" style="margin-top:4px">'+ 
-    '<button class="chip" id="methodSmtp">SMTP</button>'+ 
-    '<button class="chip" id="methodGraph">Microsoft Graph</button></div>';
-  const tip=document.getElementById('providerTip');
-  tip.parentNode.insertBefore(panel,tip.nextSibling);
-  let method=localStorage.getItem('azs-method')||'smtp';
-  let msUser=null;
-  const savedMs=JSON.parse(localStorage.getItem('azs-ms')||'{}');
-  if(savedMs.clientId)document.getElementById('msClientId').value=savedMs.clientId;
-  if(savedMs.tenant)document.getElementById('msTenant').value=savedMs.tenant;
-  function paintMethod(){
-    document.getElementById('methodSmtp').style.opacity=method==='smtp'?'1':'.45';
-    document.getElementById('methodGraph').style.opacity=method==='graph'?'1':'.45';
-    document.getElementById('sendBtn').innerHTML=method==='graph'?'&#9993; Send via Microsoft Graph':'&#9993; Send emails';
-  }
-  function setMethod(m){method=m;localStorage.setItem('azs-method',m);paintMethod();
-    toast('Sending method',m==='graph'?'Microsoft Graph - no app password or SMTP AUTH needed.':'Classic SMTP with the server settings above.','info');}
-  document.getElementById('methodSmtp').onclick=()=>setMethod('smtp');
-  document.getElementById('methodGraph').onclick=()=>setMethod('graph');
-  function paintStatus(){
-    const el=document.getElementById('msStatus');
-    if(msUser){el.innerHTML='Signed in as <b>'+(msUser.email||msUser.name)+'</b>'+(msUser.name&&msUser.email?' ('+msUser.name+')':'')+' - Graph sending is ready.';
-      document.getElementById('msLogoutBtn').style.display='';
-      document.getElementById('msLoginBtn').textContent='Switch Microsoft account';}
-    else{el.textContent='Not signed in to Microsoft.';
-      document.getElementById('msLogoutBtn').style.display='none';
-      document.getElementById('msLoginBtn').textContent='Sign in with Microsoft';}
-  }
-  document.getElementById('msLoginBtn').onclick=async()=>{
-    const clientId=document.getElementById('msClientId').value.trim();
-    const tenant=document.getElementById('msTenant').value;
-    localStorage.setItem('azs-ms',JSON.stringify({clientId,tenant}));
-    toast('Opening Microsoft sign-in','Complete sign-in in your browser, then return to AZS Mail.','info');
-    log('Opening Microsoft sign-in ('+tenant+')...','info');
-    try{
-      const r=await window.azs.msLogin({clientId,tenant});
-      if(r.ok){msUser=r.user;paintStatus();setMethod('graph');
-        log(r.message,'ok');toast('Microsoft signed in',r.message,'success');}
-      else fail('Microsoft sign-in failed',r.message);
-    }catch(e){fail('Microsoft sign-in failed',e.message);}
-  };
-  document.getElementById('msLogoutBtn').onclick=async()=>{
-    await window.azs.msLogout();msUser=null;paintStatus();
-    toast('Signed out','Microsoft account removed from AZS Mail.','info');};
-  window.azs.msStatus().then(s=>{
-    if(s&&s.signedIn){msUser=s.user;
-      if(s.clientId)document.getElementById('msClientId').value=s.clientId;
-      if(s.tenant)document.getElementById('msTenant').value=s.tenant;}
-    paintStatus();paintMethod();
-  }).catch(()=>paintMethod());
-  // Intercept Send when Graph is selected (capture phase, before SMTP handler)
-  document.getElementById('sendBtn').addEventListener('click',async(ev)=>{
-    if(method!=='graph')return;
-    ev.preventDefault();ev.stopImmediatePropagation();
-    if(sending)return;
-    if(!msUser)return fail('Not signed in to Microsoft','Use "Sign in with Microsoft" in step 1 first.');
-    const list=recipients();
-    if(!list.length)return fail('No recipients','Load a CSV or type addresses manually in step 2.');
-    if(!document.getElementById('subject').value.trim()||!document.getElementById('body').value.trim())
-      return fail('Message is empty','Write a subject and a message body in step 3.');
-    if(csvRecipients&&csvRecipients.length){const missing=await validate();
-      if(missing&&!confirm(missing+' row(s) have a missing attachment and will be skipped. Continue sending to the rest?'))
-        return toast('Send cancelled','Fix the missing attachments first, then send again.','warn');}
-    sending=true;failToasts=0;
-    const sendBtn=document.getElementById('sendBtn'),stopBtn=document.getElementById('stopBtn');
-    sendBtn.disabled=true;stopBtn.style.display='';
-    document.getElementById('stSent').textContent='0';document.getElementById('stFailed').textContent='0';
-    document.getElementById('barFill').style.width='0';document.getElementById('eta').textContent='';
-    log('Sending via Microsoft Graph as '+(msUser.email||msUser.name)+' to '+list.length+' recipient(s)...','info');
-    toast('Campaign started','Sending via Microsoft Graph to '+list.length+' recipient(s). Press Stop any time.','info');
-    try{
-      const r=await window.azs.sendGraph({config:config(),recipients:list,
-        subject:document.getElementById('subject').value,
-        body:document.getElementById('body').value,
-        isHtml:document.getElementById('isHtml').checked,
-        attachments,delayMs:Number(document.getElementById('delay').value)||0,
-        csvDir,folderDir:folder?folder.dir:'',folderFiles:folder?folder.files:[]});
-      const msg=r.sent+' sent, '+r.failed+' failed, '+r.total+' total'+(r.cancelled?' (stopped by you)':'')+' via Microsoft Graph.';
-      log('Finished: '+msg,r.failed?'err':'ok');
-      toast(r.cancelled?'Campaign stopped':(r.failed?'Campaign finished with some failures':'Campaign complete'),msg,r.failed?'warn':'success');
-    }catch(e){fail('Microsoft Graph send error',e.message);}
-    sending=false;sendBtn.disabled=false;stopBtn.style.display='none';paintMethod();
-  },true);
-})();
-</script>
-
-<script>document.querySelectorAll('.version, footer').forEach(function(el){el.textContent=el.textContent.replace(/1\.4\.0/g,'1.4.1');});</script>

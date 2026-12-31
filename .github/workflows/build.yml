@@ -1,94 +1,199 @@
-name: Build AZS Mail Windows Installer
+name: Build AZS Mail v2.0.0
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - "v2.0.0"
 
 permissions:
   contents: write
 
 jobs:
   build-windows:
+    name: Windows x64 NSIS installer
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
-      - name: Check out repository
+      - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Set up Node.js 20
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      - name: Review and test the whole codebase
-        run: |
-          node --check main.js
-          node --check preload.js
-          node test/smoke.js
-
-      - name: Adopt the glossy AZS icon everywhere
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force assets, build | Out-Null
-          $iconUrl = 'https://chatgpt.com/unauth-mweb/shared-post/image/download?post_id=m_6b34f7178ecc81918c1080c9527e0b8e&attachment_id=m_6b34f7178ecc81918c1080c9527e0b8e-attachment-0&message_id=3080e8d5-35b7-4f4f-ba34-0bbf6d44d5b0&part_index=0'
-          $headers = @{ 'User-Agent' = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36'; 'Referer' = 'https://chatgpt.com/s/m_6b34f7178ecc81918c1080c9527e0b8e' }
-          try {
-            Invoke-WebRequest -Uri $iconUrl -Headers $headers -OutFile source-icon.png -UseBasicParsing
-          } catch {
-            Write-Host "Direct icon download failed, retrying with curl: $_"
-            curl.exe -L -A $headers['User-Agent'] -e $headers['Referer'] $iconUrl -o source-icon.png
-          }
-          if (-not (Test-Path source-icon.png) -or (Get-Item source-icon.png).Length -lt 10000) {
-            throw 'AZS icon could not be downloaded'
-          }
-          Write-Host "AZS icon downloaded: $((Get-Item source-icon.png).Length) bytes"
-          python -m pip install --quiet pillow
-          @'
-          from PIL import Image, ImageDraw
-          img = Image.open('source-icon.png').convert('RGBA')
-          side = min(img.size)
-          img = img.crop(((img.width-side)//2, (img.height-side)//2,
-                          (img.width+side)//2, (img.height+side)//2))
-          inner = int(side * 0.885)
-          off = (side - inner) // 2
-          img = img.crop((off, off, off + inner, off + inner)).resize((1024, 1024), Image.LANCZOS)
-          mask = Image.new('L', (1024, 1024), 0)
-          ImageDraw.Draw(mask).rounded_rectangle([0, 0, 1024, 1024], radius=228, fill=255)
-          icon = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
-          icon.paste(img, (0, 0), mask)
-          icon.save('assets/logo.png')
-          icon.resize((512, 512), Image.LANCZOS).save('assets/icon-512.png')
-          icon.resize((256, 256), Image.LANCZOS).save('build/icon.ico',
-              sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])
-          print('AZS icon adopted for app, installer and shortcuts')
-          '@ | Set-Content make_icon.py
-          python make_icon.py
+          node-version: "20"
 
       - name: Install dependencies
+        shell: pwsh
         run: npm install --no-audit --no-fund
 
-      - name: Build Windows installer EXE
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: npm run dist
-
-      - name: Show installer
+      - name: Syntax-check main, preload, lib and test files
         shell: pwsh
-        run: Get-ChildItem dist -Filter *.exe | Format-Table Name, Length
+        run: |
+          $files = @("main.js", "preload.js")
+          $files += Get-ChildItem -Path lib, test -Recurse -File -Filter *.js |
+            ForEach-Object { $_.FullName }
+          if ($files.Count -lt 3) { throw "Expected main.js, preload.js and lib/test files." }
+          foreach ($file in $files) {
+            Write-Host "node --check $file"
+            node --check $file
+            if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" }
+          }
+
+      - name: Verify import test coverage exists
+        shell: pwsh
+        run: |
+          # The test suite must exercise the recipient-import surface
+          # (CSV/XLSX/TSV/TXT parsing, column mapping, dedupe/invalid preview,
+          # shared/per-row/folder/ZIP attachments, draft/resume fixtures).
+          $testFiles = Get-ChildItem -Path test -Recurse -File
+          if (-not $testFiles) { throw "No test files found under test/." }
+          $testFiles | ForEach-Object { Write-Host "test file: $($_.FullName)" }
+          $hits = $testFiles | Select-String -Pattern "csv|xlsx|tsv|zip|import" -CaseSensitive:$false
+          if (-not $hits) {
+            throw "No import-related tests/fixtures found under test/ (expected CSV/XLSX/TSV/TXT/ZIP coverage)."
+          }
+          Write-Host "Import test coverage markers found: $($hits.Count)"
+
+      - name: Run tests (including import fixtures)
+        shell: pwsh
+        run: npm test
+
+      - name: Decode icon assets from base64 and verify hashes/sizes
+        shell: pwsh
+        run: |
+          function Decode-Asset {
+            param([string]$B64Path, [string]$OutPath, [string]$ExpectedSha256, [long]$ExpectedSize)
+            $text = (Get-Content -Raw $B64Path) -replace '\s', ''
+            if (-not $text) { throw "Base64 carrier is empty: $B64Path" }
+            $bytes = [Convert]::FromBase64String($text)
+            [System.IO.File]::WriteAllBytes((Join-Path $PWD $OutPath), $bytes)
+            $item = Get-Item $OutPath
+            if ($item.Length -ne $ExpectedSize) {
+              throw "$OutPath size $($item.Length) does not match expected $ExpectedSize bytes."
+            }
+            $hash = (Get-FileHash $OutPath -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne $ExpectedSha256) {
+              throw "$OutPath SHA-256 $hash does not match expected $ExpectedSha256."
+            }
+            Write-Host "Verified $OutPath ($ExpectedSize bytes, sha256 $hash)"
+          }
+
+          New-Item -ItemType Directory -Force assets, build | Out-Null
+          Decode-Asset "assets/logo.b64.txt" "assets/logo.png" `
+            "b507af3e255f0851e36bd1b22245a987caf91a927380ae3c3f3b627856258429" 643969
+          Decode-Asset "build/icon.b64.txt" "build/icon.ico" `
+            "51c645885c75669a709a5941974b07b3bf30c51c94c4437f1ea2538a20ebb56f" 127754
+
+          # PNG must really be 1024x1024 (IHDR width/height, big-endian).
+          $png = [System.IO.File]::ReadAllBytes((Join-Path $PWD "assets/logo.png"))
+          $signature = @(137, 80, 78, 71, 13, 10, 26, 10)
+          for ($i = 0; $i -lt 8; $i++) {
+            if ($png[$i] -ne $signature[$i]) { throw "assets/logo.png is not a PNG." }
+          }
+          $width  = ([int]$png[16] -shl 24) -bor ([int]$png[17] -shl 16) -bor ([int]$png[18] -shl 8) -bor [int]$png[19]
+          $height = ([int]$png[20] -shl 24) -bor ([int]$png[21] -shl 16) -bor ([int]$png[22] -shl 8) -bor [int]$png[23]
+          if ($width -ne 1024 -or $height -ne 1024) {
+            throw "assets/logo.png is ${width}x${height}, expected 1024x1024."
+          }
+
+          # ICO must be a real multi-size icon (reserved=0, type=1, >=7 images).
+          $ico = [System.IO.File]::ReadAllBytes((Join-Path $PWD "build/icon.ico"))
+          if ($ico[0] -ne 0 -or $ico[1] -ne 0 -or $ico[2] -ne 1 -or $ico[3] -ne 0) {
+            throw "build/icon.ico has an invalid ICO header."
+          }
+          $count = [int]$ico[4] -bor ([int]$ico[5] -shl 8)
+          if ($count -lt 7) { throw "build/icon.ico contains only $count image(s), expected at least 7." }
+          Write-Host "Verified logo.png 1024x1024 and icon.ico with $count sizes."
+
+          # icon-512.png ships as a binary; if a snapshot push dropped it,
+          # fall back to the verified 1024px logo so the app still has its icon.
+          if (-not (Test-Path "assets/icon-512.png") -or (Get-Item "assets/icon-512.png").Length -lt 10000) {
+            Copy-Item "assets/logo.png" "assets/icon-512.png" -Force
+            Write-Host "assets/icon-512.png was missing/small; restored from verified logo.png."
+          }
+
+      - name: Build NSIS installer (x64)
+        shell: pwsh
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Verify installer artifact
+        shell: pwsh
+        run: |
+          $installer = "dist/AZS-Mail-Setup-2.0.0.exe"
+          if (-not (Test-Path $installer)) {
+            Get-ChildItem dist -Recurse | ForEach-Object { Write-Host $_.FullName }
+            throw "Installer not found: $installer"
+          }
+          $item = Get-Item $installer
+          if ($item.Length -lt 1000000) { throw "Installer looks too small: $($item.Length) bytes." }
+          $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Installer: $($item.FullName)"
+          Write-Host "Size: $($item.Length) bytes"
+          Write-Host "SHA-256: $hash"
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AZS-Mail-Installer
-          path: dist/*.exe
+          name: AZS-Mail-Setup-2.0.0
+          path: dist/AZS-Mail-Setup-2.0.0.exe
           if-no-files-found: error
 
-      - name: Publish installer to GitHub Release
+      - name: Publish GitHub Release v2.0.0
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.1
-          name: AZS Mail v1.4.1
+          tag_name: v2.0.0
+          name: AZS Mail v2.0.0
+          files: dist/AZS-Mail-Setup-2.0.0.exe
+          fail_on_unmatched_files: true
           body: |
-            AZS Mail 1.4.1 for Windows. Download AZS-Mail-Setup-1.4.1.exe below and run it to install.
-            Fixed in 1.4.1: EADDRINUSE on port 8765 during Microsoft sign-in. The sign-in listener is now reused if a sign-in is already in progress, and if 8765 is taken by another app it automatically falls back to 8766, 8767, then an OS-assigned free port, using the actual port in the redirect URI. Tip: register http://localhost/ as the redirect URI in Azure so any local port is accepted. Includes Microsoft OAuth2 + Graph sending (Outlook, @edf.edu.eg, @*.onmicrosoft.com) with no app password or SMTP AUTH, per-row CSV attachments, and CI code review with a live EADDRINUSE simulation test.
-          files: dist/*.exe
+            ## AZS Mail v2.0.0
+
+            Windows bulk email sender by Ahmed Zarea: CSV/XLSX/TSV/TXT recipient
+            import (plus paste, manual entry and drag-and-drop), column mapping,
+            duplicate/invalid-row preview, templates, placeholders, and shared,
+            per-row, folder and ZIP attachments, with draft/resume. Sends via
+            Gmail, Outlook / Microsoft 365, or custom SMTP.
+
+            ### Download and install
+            Download **AZS-Mail-Setup-2.0.0.exe** below and run it. The AZS icon
+            is used for the app, installer, uninstaller and shortcuts.
+
+            This build is **unsigned** (no code-signing certificate), so Windows
+            SmartScreen may warn on first run: click **More info**, then
+            **Run anyway**. Only do this for the installer downloaded from this
+            release.
+
+            ### Activation / lock
+            The app opens locked and is unlocked with Ahmed's activation code
+            (the code itself is not published here). After entry you may
+            optionally set your own personal lock code in Settings; the
+            activation code remains the recovery/master entry, so keep it safe.
+            Auto-lock, lock-now and rate-limited attempts are built in.
+
+            ### Outlook / Microsoft 365 routes
+            - **One-click Microsoft sign-in** (OAuth2 + Microsoft Graph) — the
+              recommended route, no password typed into the app.
+            - **Device-code sign-in** fallback if the browser flow is blocked.
+            - **Outlook SMTP with an app password**, with server settings filled
+              in automatically.
+            - **Custom Client ID** is available under advanced settings only.
+
+            Honest limit: if your organisation/tenant requires **admin consent**
+            or blocks third-party apps, sign-in can be refused by Microsoft/your
+            admin. AZS Mail cannot bypass tenant policy or admin consent — ask
+            your IT admin to approve the app, or use another route/account.
+
+            ### Sending limits to know
+            - Microsoft Graph route: inline attachments are limited to about
+              **3 MB total** per message; larger files need another route.
+            - Exchange Online limits apply to Outlook/Microsoft 365 accounts:
+              about **10,000 recipients per 24 hours** and **30 messages per
+              minute**; AZS Mail paces sending to respect the per-minute limit.
+            - Gmail and custom SMTP providers enforce their own daily/rate
+              limits; sending pauses/failures from the provider are reported,
+              not hidden.

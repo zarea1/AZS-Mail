@@ -1,33 +1,72 @@
 {
-  "name": "azs-mail",
-  "version": "1.4.1",
-  "description": "AZS Mail - professional SMTP and Microsoft Graph desktop app with per-row CSV attachments",
-  "main": "main.js",
-  "author": "AZS",
-  "license": "MIT",
-  "scripts": {
-    "start": "electron .",
-    "test": "node test/smoke.js",
-    "dist": "electron-builder --win nsis --x64 --publish never"
-  },
-  "dependencies": { "nodemailer": "^6.9.16" },
-  "devDependencies": { "electron": "^33.2.1", "electron-builder": "^25.1.8" },
+  "author": "Ahmed Zarea",
   "build": {
-    "appId": "com.azs.mail",
-    "productName": "AZS Mail",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "renderer/**/*", "assets/**/*", "package.json"],
-    "win": { "target": ["nsis"], "icon": "build/icon.ico", "artifactName": "AZS-Mail-Setup-${version}.exe" },
+    "appId": "com.ahmed.azsmail",
+    "asar": true,
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**",
+      "renderer/**",
+      "assets/**",
+      "!assets/*.b64.txt",
+      "package.json"
+    ],
     "nsis": {
-      "oneClick": false,
-      "perMachine": false,
+      "allowElevation": true,
       "allowToChangeInstallationDirectory": true,
+      "artifactName": "AZS-Mail-Setup-${version}.${ext}",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "AZS Mail",
+      "deleteAppDataOnUninstall": false,
+      "installerHeaderIcon": "build/icon.ico",
       "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico",
-      "installerHeaderIcon": "build/icon.ico"
+      "oneClick": false,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "shortcutName": "AZS Mail",
+      "uninstallDisplayName": "AZS Mail",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "productName": "AZS Mail",
+    "win": {
+      "artifactName": "AZS-Mail-Setup-${version}.${ext}",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true,
+      "signExecutable": false,
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "nsis"
+        }
+      ]
     }
-  }
+  },
+  "dependencies": {
+    "nodemailer": "11.4.1"
+  },
+  "description": "AZS Mail \u2014 Windows bulk email sender with CSV personalisation, per-recipient attachments, Gmail, Outlook (Microsoft Graph / SMTP) and custom SMTP.",
+  "devDependencies": {
+    "electron": "39.8.10",
+    "electron-builder": "26.18.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "main.js",
+  "name": "azs-mail",
+  "private": true,
+  "scripts": {
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "pack": "electron-builder --win --x64 --dir --publish never",
+    "start": "electron .",
+    "test": "node --test test/smoke.js"
+  },
+  "version": "2.0.0"
 }
