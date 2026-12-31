@@ -1,4 +1,4 @@
-/* AZS Mail v2.0.0 — original blue-glass design */
+/* AZS Mail v2.1.0 — original blue-glass design */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{
@@ -279,3 +279,12 @@ details summary{cursor:pointer;padding:.4em 0}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* v2.1 enterprise route centre */
+.route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+.route-card{text-align:start;border:1px solid var(--border,rgba(37,99,235,.25));background:rgba(59,130,246,.08);border-radius:16px;padding:14px;cursor:pointer;color:inherit}
+.route-card:hover{border-color:#2563eb;transform:translateY(-1px)}
+.route-card strong{display:block;margin-bottom:6px}
+.route-card span{display:block;line-height:1.55;opacity:.86}
+.steps-list{line-height:1.8;padding-inline-start:22px}
+.steps-list li{margin:7px 0}

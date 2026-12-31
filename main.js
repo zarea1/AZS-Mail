@@ -4,6 +4,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage } = require('ele
 const { LockManager } = require('./lib/lock');
 const { HistoryStore } = require('./lib/history');
 const { MicrosoftManager } = require('./lib/microsoft');
+const { OutlookComBridge } = require('./lib/outlook-com');
 const { createHandlers } = require('./lib/ipc');
 
 let mainWindow = null;
@@ -69,7 +70,7 @@ function registerIpc() {
     onDeviceEvent: (event) => emit('azs:msDevice', event),
   });
   const { handlers, dispatch } = createHandlers({
-    lock, history, microsoft, userDataDir,
+    lock, history, microsoft, outlookCom: new OutlookComBridge({ tempDir: path.join(userDataDir, 'outlook-bridge') }), userDataDir,
     dialog, shellOpenExternal: (url) => shell.openExternal(url), emit,
   });
   for (const name of Object.keys(handlers)) {

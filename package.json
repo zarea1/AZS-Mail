@@ -51,7 +51,7 @@
   "dependencies": {
     "nodemailer": "11.4.1"
   },
-  "description": "AZS Mail \u2014 Windows bulk email sender with CSV personalisation, per-recipient attachments, Gmail, Outlook (Microsoft Graph / SMTP) and custom SMTP.",
+  "description": "AZS Mail — Windows bulk email sender with CSV personalisation, per-recipient attachments, Outlook Classic COM, Microsoft Graph, Gmail and SMTP.",
   "devDependencies": {
     "electron": "39.8.10",
     "electron-builder": "26.18.0"
@@ -68,5 +68,5 @@
     "start": "electron .",
     "test": "node --test test/smoke.js"
   },
-  "version": "2.0.0"
+  "version": "2.1.0"
 }

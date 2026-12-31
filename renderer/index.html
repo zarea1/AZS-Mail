@@ -18,7 +18,7 @@
       <span class="logo-wrap"><img src="../assets/logo.png" alt="AZS Mail logo" class="logo-img"><span class="logo-fallback" aria-hidden="true">AZS</span></span>
       <div>
         <h1 id="lockTitle">AZS Mail</h1>
-        <p class="muted">Bulk email, beautifully simple · v2.0.0</p>
+        <p class="muted">Bulk email, beautifully simple · v2.1.0</p>
       </div>
     </div>
     <p id="lockDemoBanner" class="demo-banner" hidden>Browser preview (demo) — no real data, empty state. The lock is fully enforced inside the Electron app.</p>
@@ -51,7 +51,7 @@
   <aside class="sidebar" aria-label="Main navigation">
     <div class="side-brand">
       <span class="logo-wrap small"><img src="../assets/logo.png" alt="" class="logo-img"><span class="logo-fallback" aria-hidden="true">AZS</span></span>
-      <div><strong>AZS Mail</strong><span>v2.0.0</span></div>
+      <div><strong>AZS Mail</strong><span>v2.1.0</span></div>
     </div>
     <nav class="side-nav" id="sideNav">
       <button type="button" class="nav-item active" data-page="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg><span>Dashboard</span></button>
@@ -271,7 +271,8 @@
             <div class="card-head"><h3>Step 2 · Your message</h3></div>
             <label for="bulkAccount">Send via (account)</label>
             <select id="bulkAccount">
-              <option value="microsoft">Microsoft (Graph) — recommended for Outlook / Microsoft 365</option>
+              <option value="outlook-com">Outlook Classic on this PC — no Admin / no Azure · الأسرع لحساب edf.edu.eg</option>
+              <option value="microsoft">Microsoft (Graph) — if your organisation approved the app</option>
               <option value="outlook">Outlook SMTP (app password)</option>
               <option value="gmail">Gmail SMTP (app password)</option>
               <option value="custom">Custom SMTP server</option>
@@ -380,6 +381,92 @@
 
       <!-- ===== Accounts ===== -->
       <section id="page-accounts" class="page" aria-label="Accounts" hidden>
+
+        <article class="card glass account-hero" id="routeCenter">
+          <div>
+            <span class="pill pill-good">لست بحاجة أن تكون Admin</span>
+            <h3>حساب edf.edu.eg: اختر المسار الذي يعمل في جهتك</h3>
+            <p class="ar-block">إذا ظهر «يلزم موافقة المسؤول» فحسابك ليس مرفوضًا؛ جهة العمل لم توافق على التطبيق الخارجي، وغالبًا لأن التطبيق المدمج متعدد المستأجرين وناشره غير موثّق. لا نطلب منك صلاحيات Admin ولا نتجاوز سياسة Microsoft أو جهة العمل.</p>
+            <label for="workEmail">بريد العمل (اختياري، لتوجيه تسجيل الدخول تلقائيًا)</label>
+            <input id="workEmail" type="email" autocomplete="username" placeholder="name@edf.edu.eg">
+            <p class="hint">عند إدخاله يختار البرنامج <code>organizations</code> ويرسل <code>login_hint</code> و<code>domain_hint</code> إلى مايكروسوفت. كلمة المرور لا تُدخل هنا أبدًا.</p>
+            <div class="route-grid">
+              <button type="button" class="route-card" id="routeOutlookBtn"><strong>1 · Outlook Classic</strong><span>بلا Admin وبلا Azure — يستخدم الحساب المسجل في Outlook الكلاسيكي على جهازك.</span></button>
+              <button type="button" class="route-card" id="routeEnterpriseBtn"><strong>2 · إعداد داخل جهة العمل</strong><span>App Registration أحادي المستأجر بصلاحيات دنيا إن سمحت سياسة الجهة.</span></button>
+              <button type="button" class="route-card" id="routeItBtn"><strong>3 · طلب موافقة IT</strong><span>حزمة عربية/إنجليزية ورابط Admin Consent رسمي، دون إرسال تلقائي.</span></button>
+              <button type="button" class="route-card" id="routeFallbackBtn"><strong>4 · بدائل احتياطية</strong><span>صندوق مشترك Send As، SMTP AUTH إن فعّله المسؤول، أو حساب بديل مع Reply-To.</span></button>
+            </div>
+            <div id="routeDiagnosis" class="status-box" aria-live="polite">ابدأ بفحص Outlook Classic؛ إن وجد حسابك فهذا هو البديل العملي الأسرع.</div>
+          </div>
+          <div class="consent-box">
+            <h4>التشخيص التلقائي</h4>
+            <p class="ar-block">يفحص البرنامج Outlook Classic والحسابات المسجلة فيه، ويصنّف أخطاء AADSTS إلى: موافقة مسؤول، ناشر غير موثّق، إسناد مستخدم، وصول مشروط، مستأجر خاطئ، أو إعداد تطبيق. عند كل خطأ يعرض زر إصلاح أو بديل.</p>
+            <div class="btn-row">
+              <button id="diagnoseBtn" type="button" class="primary-btn">تشخيص تلقائي</button>
+              <button id="msTestBtn" type="button" class="secondary-btn">اختبار Microsoft Graph</button>
+            </div>
+            <p id="diagnoseMsg" class="hint" aria-live="polite"></p>
+          </div>
+        </article>
+
+        <article class="card glass" id="outlookComCard">
+          <span class="pill pill-good">بديل عملي بلا Admin ولا Azure</span>
+          <h3>Outlook Classic على هذا الجهاز (COM)</h3>
+          <p class="ar-block">يرسل من حساب edf.edu.eg المسجل فعليًا في Outlook الكلاسيكي، مع مرفقات لكل مستلم وCC/BCC/Reply-To وحفظ في Sent Items بحسب إعدادات الحساب. لا يحتاج موافقة تطبيق خارجي ولا كلمة مرور داخل AZS Mail.</p>
+          <div class="form-grid">
+            <div><label for="outlookComAccount">حساب Outlook Classic</label><input id="outlookComAccount" type="email" placeholder="name@edf.edu.eg"></div>
+            <div><label for="outlookComSelect">الحسابات المكتشفة</label><select id="outlookComSelect"><option value="">افحص Outlook أولاً</option></select></div>
+          </div>
+          <div class="btn-row">
+            <button id="outlookDetectBtn" type="button" class="secondary-btn">فحص Outlook والحسابات</button>
+            <button id="outlookComTestBtn" type="button" class="secondary-btn">اختبار الحساب دون إرسال</button>
+            <button id="outlookComUseBtn" type="button" class="primary-btn">استخدام Outlook Classic للإرسال</button>
+          </div>
+          <p id="outlookComMsg" class="hint" aria-live="polite"></p>
+          <p class="muted small">حدود مهمة: Outlook الجديد لا يدعم COM؛ يلزم Outlook الكلاسيكي. قد تظهر تحذيرات Programmatic Access أو برامج الحماية بحسب إعدادات الجهاز/الجهة، ولن يتجاوزها البرنامج. الإرسال مضبوط بحد أقصى 30 رسالة/دقيقة، والحالات غير المؤكدة لا تُعاد تلقائيًا.</p>
+        </article>
+
+        <article class="card glass" id="enterpriseCard">
+          <span class="pill">حل مؤسسي بصلاحيات دنيا</span>
+          <h3>معالج إعداد تطبيق أحادي المستأجر داخل جهة العمل</h3>
+          <p class="ar-block">إذا سمحت سياسة الجهة للمستخدمين بتسجيل التطبيقات، أنشئ التطبيق داخل Tenant الخاص بـ edf.edu.eg بنفسك. لن يسجل البرنامج نيابة عنك ولن يطلب كلمة مرورك.</p>
+          <ol id="enterpriseSteps" class="steps-list"></ol>
+          <div class="form-grid">
+            <div><label for="enterpriseClientId">Application (client) ID</label><input id="enterpriseClientId" type="text" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></div>
+            <div><label for="enterpriseTenant">Directory (tenant) ID أو النطاق</label><input id="enterpriseTenant" type="text" spellcheck="false" placeholder="edf.edu.eg أو Tenant ID"></div>
+            <div><label for="sharedMailbox">صندوق مشترك Send As (اختياري)</label><input id="sharedMailbox" type="email" placeholder="shared@edf.edu.eg"></div>
+          </div>
+          <p class="hint">Redirect URIs: <code>http://localhost/</code> و<code>http://localhost:8765/</code> تحت Public client (mobile &amp; desktop). الصلاحيات المفوضة فقط: <code>User.Read</code> و<code>Mail.Send</code>، ومع الصندوق المشترك <code>Mail.Send.Shared</code> إذا منح IT صلاحية Send As.</p>
+          <div class="btn-row">
+            <button id="enterpriseGuideBtn" type="button" class="secondary-btn">عرض الخطوات والروابط الرسمية</button>
+            <button id="enterpriseSaveBtn" type="button" class="secondary-btn">حفظ الإعداد</button>
+            <button id="enterpriseTestBtn" type="button" class="primary-btn">اختبار الإعداد المؤسسي</button>
+          </div>
+          <div id="enterpriseLinks" class="btn-row"></div>
+          <p id="enterpriseMsg" class="hint" aria-live="polite"></p>
+        </article>
+
+        <article class="card glass" id="itPackageCard">
+          <span class="pill">دون إرسال تلقائي</span>
+          <h3>حزمة طلب موافقة IT جاهزة</h3>
+          <p class="ar-block">نص مهني عربي وإنجليزي يشرح الصلاحيات والغرض والأمان، مع رابط Admin Consent رسمي. انسخه أو صدّره وأرسله بنفسك إلى IT.</p>
+          <label for="itPackageText">نص الطلب</label>
+          <textarea id="itPackageText" rows="12" spellcheck="false" placeholder="اضغط «تجهيز الحزمة» لإنشاء النص."></textarea>
+          <div class="btn-row">
+            <button id="itPrepareBtn" type="button" class="primary-btn">تجهيز الحزمة</button>
+            <button id="itCopyBtn" type="button" class="secondary-btn">نسخ النص</button>
+            <button id="itExportBtn" type="button" class="secondary-btn">تصدير ملف</button>
+            <button id="itOpenConsentBtn" type="button" class="ghost-btn">فتح رابط موافقة المسؤول</button>
+          </div>
+          <p id="itMsg" class="hint" aria-live="polite"></p>
+        </article>
+
+        <article class="card glass" id="fallbackCard">
+          <h3>البدائل الاحتياطية مرتبة</h3>
+          <div id="fallbackList" class="list-rows"></div>
+          <p class="hint">SMTP AUTH/App Password يعمل فقط إذا فعّله المسؤول؛ Basic authentication مقيدة في Exchange Online. الحساب البديل مع Reply-To ليس إرسالًا فعليًا من edf.edu.eg ولا يحقق SPF/DKIM/DMARC لذلك النطاق.</p>
+        </article>
+
         <article class="card glass account-hero">
           <div>
             <span class="pill pill-good">Recommended · الطريقة الموصى بها</span>
@@ -535,6 +622,7 @@
             <select id="historyFilter" aria-label="Filter history">
               <option value="all">All campaigns</option>
               <option value="microsoft">Microsoft (Graph)</option>
+              <option value="outlook-com">Outlook Classic (COM)</option>
               <option value="smtp">SMTP</option>
               <option value="failed">With failures</option>
               <option value="cancelled">Cancelled</option>
@@ -618,7 +706,7 @@
       <section id="page-about" class="page" aria-label="About" hidden>
         <article class="card glass about-card">
           <span class="logo-wrap big"><img src="../assets/logo.png" alt="AZS Mail logo" class="logo-img"><span class="logo-fallback" aria-hidden="true">AZS</span></span>
-          <h3>AZS Mail v2.0.0</h3>
+          <h3>AZS Mail v2.1.0</h3>
           <p class="muted">Personalised bulk email with CSV recipients, placeholders, per-recipient and shared attachments — via Microsoft Graph, Outlook, Gmail or custom SMTP.</p>
           <p>Created for <strong>Ahmed Zarea</strong>.</p>
           <ul class="about-list">

@@ -18,7 +18,8 @@ const data = require('../lib/data');
 const { createZipBuffer, extractZipBuffer } = require('../lib/zip');
 const { HistoryStore } = require('../lib/history');
 const smtp = require('../lib/smtp');
-const { MicrosoftManager, resolveTenant, DEFAULT_CLIENT_ID } = require('../lib/microsoft');
+const { MicrosoftManager, resolveTenant, DEFAULT_CLIENT_ID, explainMicrosoftError, buildLoginHints, buildAdminConsentUrl, buildItConsentPackage, enterpriseSetupGuide, fallbackRoutes } = require('../lib/microsoft');
+const { OutlookComBridge, validateSendRequest, BRIDGE_SCRIPT } = require('../lib/outlook-com');
 const { createHandlers } = require('../lib/ipc');
 const { isAllowedExternalUrl } = require('../lib/util');
 
@@ -104,7 +105,7 @@ test('lock gate: IPC feature/data handlers blocked while locked', async () => {
   const history = new HistoryStore(dir, {});
   const microsoft = new MicrosoftManager({ tokenFile: path.join(dir, 'ms.json') });
   const { dispatch } = createHandlers({ lock, history, microsoft, userDataDir: dir });
-  for (const name of ['getHistory', 'getSettings', 'saveSettings', 'msStatus', 'msLogin',
+  for (const name of ['getHistory', 'getSettings', 'saveSettings', 'msStatus', 'msLogin', 'msTestConnection', 'enterpriseGuide', 'itConsentPackage', 'exportItPackage', 'outlookDetect', 'outlookTest', 'sendOutlookCom',
     'sendMail', 'sendGraph', 'pickAttachments', 'pickFolder', 'pickDataFile',
     'parseDataFile', 'parsePastedData', 'getDraft', 'saveDraft', 'downloadTemplate',
     'extractZipAttachments', 'matchAttachments', 'resumeCampaign', 'setupLock',
@@ -471,8 +472,8 @@ function startMockMicrosoft(script = {}) {
       if (url.pathname === '/v1.0/me') {
         return json(200, { id: '1', displayName: 'Ahmed Zarea', mail: 'ahmed@example.com', userPrincipalName: 'ahmed@example.com' });
       }
-      if (url.pathname === '/v1.0/me/sendMail') {
-        state.sendBodies.push(JSON.parse(body || '{}'));
+      if (url.pathname === '/v1.0/me/sendMail' || url.pathname.startsWith('/v1.0/users/')) {
+        state.sendBodies.push({ path: url.pathname, ...JSON.parse(body || '{}') });
         if (state.dropSend) { req.socket.destroy(); return; }
         const next = state.sendScript.shift() || { status: 202 };
         if (next.status === 202) { res.writeHead(202); return res.end(); }
@@ -748,4 +749,157 @@ test('security audit: XLSX XXE, ZIP duplicates/windows names, SMTP TLS policy', 
   assert.equal(outlook.provider, 'outlook'); assert.equal(outlook.perMinute, 30); assert.equal(outlook.requireTLS, true);
   const custom = smtp.buildTransportOptions({ provider: 'custom', host: 'mail.example.com', port: 25, secure: false, user: 'a@example.com', pass: 'x' });
   assert.equal(custom.requireTLS, true); // password never sent over plaintext to a remote host
+});
+
+
+/* ================= v2.1 ENTERPRISE ROUTES ================= */
+test('microsoft v2.1: work-email hints choose organizations and precise AADSTS actions', async () => {
+  assert.deepEqual(buildLoginHints({ workEmail: 'Ahmed@EDF.EDU.EG' }), {
+    loginHint: 'ahmed@edf.edu.eg', domainHint: 'edf.edu.eg', accountType: 'organizations', domain: 'edf.edu.eg',
+  });
+  const cases = [
+    ['AADSTS90094 admin approval', 'admin_consent_required'],
+    ['AADSTS65001 consent required', 'consent_required'],
+    ['unverified publisher risky consent', 'unverified_publisher'],
+    ['AADSTS50105 not assigned to a role', 'assignment_required'],
+    ['AADSTS53003 conditional access', 'conditional_access'],
+    ['AADSTS50011 redirect_uri does not match', 'redirect_mismatch'],
+    ['AADSTS700016 application not found', 'app_registration'],
+    ['AADSTS50020 does not exist in tenant', 'tenant_mismatch'],
+  ];
+  for (const [raw, category] of cases) {
+    const explained = explainMicrosoftError(raw);
+    assert.equal(explained.category, category, raw);
+    assert.equal(explained.needsAdminAccount, false);
+    assert.ok(explained.actions.includes('outlook-com'), raw);
+  }
+  assert.ok(/لا تحتاج أن تكون Admin/.test(explainMicrosoftError('AADSTS90094').message));
+
+  const dir = tmp(); const mock = await startMockMicrosoft();
+  try {
+    const manager = msManager(mock, dir);
+    const { authUrl } = await loginViaLoopback(manager, { workEmail: 'ahmed@edf.edu.eg', sharedMailbox: 'shared@edf.edu.eg' });
+    const u = new URL(authUrl);
+    assert.ok(u.pathname.startsWith('/organizations/'));
+    assert.equal(u.searchParams.get('login_hint'), 'ahmed@edf.edu.eg');
+    assert.equal(u.searchParams.get('domain_hint'), 'edf.edu.eg');
+    assert.ok(u.searchParams.get('scope').includes('Mail.Send.Shared'));
+    const tested = await manager.testConnection();
+    assert.equal(tested.ok, true);
+    const sent = await manager.sendGraphCampaign({
+      subject: 'S', body: 'B', recipients: [{ email: 'a@example.com' }], sharedMailbox: 'shared@edf.edu.eg',
+    }, { history: new HistoryStore(dir, {}) });
+    assert.equal(sent.sent, 1);
+    assert.equal(mock.state.sendBodies[0].path, '/v1.0/users/shared%40edf.edu.eg/sendMail');
+  } finally { mock.server.close(); }
+});
+
+test('microsoft v2.1: admin consent URL, IT package, enterprise guide, fallbacks', () => {
+  const url = new URL(buildAdminConsentUrl({ workEmail: 'ahmed@edf.edu.eg' }));
+  assert.equal(url.hostname, 'login.microsoftonline.com');
+  assert.equal(url.pathname, '/edf.edu.eg/v2.0/adminconsent');
+  assert.equal(url.searchParams.get('client_id'), DEFAULT_CLIENT_ID);
+  assert.equal(url.searchParams.get('redirect_uri'), 'http://localhost:8765/');
+  assert.ok(url.searchParams.get('scope').includes('https://graph.microsoft.com/Mail.Send'));
+  assert.throws(() => buildAdminConsentUrl({ tenant: 'common' }), /Tenant/);
+  const pkg = buildItConsentPackage({ workEmail: 'ahmed@edf.edu.eg' });
+  assert.ok(pkg.arabic.includes('User.Read') && pkg.arabic.includes('Mail.Send'));
+  assert.ok(pkg.english.includes('least privilege'));
+  assert.ok(!/password.*stored|كلمة مرور.*محفوظة/i.test(pkg.arabic + pkg.english) || /لا يخزن كلمة مرور|never.*stores/i.test(pkg.arabic + pkg.english));
+  const guide = enterpriseSetupGuide({ workEmail: 'ahmed@edf.edu.eg' });
+  assert.ok(guide.steps.some((x) => x.includes('single tenant')));
+  assert.ok(guide.redirectUris.includes('http://localhost:8765/'));
+  assert.ok(guide.links.every((l) => isAllowedExternalUrl(l.url)));
+  const routes = fallbackRoutes();
+  assert.equal(routes[0].id, 'outlook-com');
+  assert.equal(routes[0].needsAdmin, false);
+  assert.equal(routes.at(-1).sendsFromWorkMailbox, false);
+});
+
+function fakeOutlookRunner(script = {}) {
+  const requests = [];
+  const runner = ({ onLine, onExit }) => ({
+    write(line) {
+      const req = JSON.parse(line); requests.push(req);
+      queueMicrotask(() => {
+        if (req.action === 'detect') onLine(JSON.stringify({ ok: true, available: true, version: '16.0', profile: 'Outlook', accounts: [{ email: 'ahmed@edf.edu.eg', displayName: 'Ahmed Zarea' }] }));
+        else if (req.action === 'test') onLine(JSON.stringify({ ok: true, available: true, accountFound: true, email: req.accountEmail, sentItemsFolder: 'Sent Items', message: 'found' }));
+        else if (req.action === 'send') {
+          if (script.hangSend) return;
+          if (script.uncertainSend) onLine(JSON.stringify({ ok: false, uncertain: true, message: 'uncertain mock' }));
+          else onLine(JSON.stringify({ ok: true, uncertain: false, message: 'queued' }));
+        } else onLine(JSON.stringify({ ok: true }));
+      });
+    },
+    kill() { if (script.exitOnKill) onExit(new Error('killed mock')); },
+  });
+  return { runner, requests };
+}
+
+test('outlook COM mock: detect/test/send, attachments, CC/BCC/Reply-To, pacing, no duplicates on uncertain', async () => {
+  const dir = tmp();
+  const attach = path.join(dir, 'cert.pdf'); fs.writeFileSync(attach, 'pdf');
+  const fake = fakeOutlookRunner();
+  const bridge = new OutlookComBridge({ runner: fake.runner, platform: 'win32' });
+  const detected = await bridge.detect();
+  assert.equal(detected.accounts[0].email, 'ahmed@edf.edu.eg');
+  assert.equal((await bridge.test('ahmed@edf.edu.eg')).accountFound, true);
+  const sleeps = [];
+  const history = new HistoryStore(dir, {});
+  const result = await bridge.sendCampaign({
+    outlookAccount: 'ahmed@edf.edu.eg', subject: 'Hi {{name}}', body: 'Body', isHtml: false,
+    cc: 'cc@example.com', bcc: 'bcc@example.com', replyTo: 'reply@example.com',
+    recipients: [
+      { email: 'a@example.com', name: 'A', attachment: 'cert.pdf' },
+      { email: 'b@example.com', name: 'B' },
+    ], csvDir: dir,
+  }, { history, sleep: async (ms) => { sleeps.push(ms); } });
+  assert.equal(result.sent, 2);
+  assert.equal(result.via, 'outlook-classic-com');
+  const sends = fake.requests.filter((r) => r.action === 'send');
+  assert.equal(sends.length, 2);
+  assert.equal(sends[0].cc, 'cc@example.com');
+  assert.equal(sends[0].bcc, 'bcc@example.com');
+  assert.deepEqual(sends[0].replyTo, ['reply@example.com']);
+  assert.equal(sends[0].attachments[0].name, 'cert.pdf');
+  assert.ok(sleeps.some((ms) => ms >= 1900 && ms <= 2000), '30/min pacing');
+
+  const uncertainFake = fakeOutlookRunner({ uncertainSend: true });
+  const uncertainBridge = new OutlookComBridge({ runner: uncertainFake.runner, platform: 'win32' });
+  const uncertainHistory = new HistoryStore(tmp(), {});
+  const uncertain = await uncertainBridge.sendCampaign({
+    outlookAccount: 'ahmed@edf.edu.eg', subject: 'S', body: 'B', recipients: [{ email: 'a@example.com' }],
+  }, { history: uncertainHistory, sleep: async () => {} });
+  assert.equal(uncertain.results[0].status, 'uncertain');
+  assert.equal(uncertainFake.requests.filter((r) => r.action === 'send').length, 1);
+  assert.equal(uncertainHistory.resumableRecipients(uncertain.campaignId).recipients.length, 0);
+});
+
+test('outlook COM security: JSON stdin only, injection and sensitive attachments rejected, cancel uncertain', async () => {
+  assert.ok(BRIDGE_SCRIPT.includes('ConvertFrom-Json'));
+  assert.ok(!BRIDGE_SCRIPT.includes('Invoke-Expression'));
+  assert.ok(!BRIDGE_SCRIPT.includes('Start-Process'));
+  const dir = tmp();
+  const secret = path.join(dir, '.env'); fs.writeFileSync(secret, 'x');
+  assert.throws(() => validateSendRequest({
+    recipient: { email: 'a@example.com' }, subject: 'x', body: 'y',
+    attachments: [{ path: secret, name: '.env' }],
+  }), /حساس/);
+  assert.throws(() => validateSendRequest({
+    recipient: { email: 'a@example.com; evil@example.com' }, subject: 'x', body: 'y', attachments: [],
+  }), /غير صالح/);
+  const ok = validateSendRequest({
+    recipient: { email: 'a@example.com' }, subject: 'Hi\r\nBcc: evil@example.com', body: '$(Remove-Item C:\\)', attachments: [],
+  });
+  assert.ok(!ok.subject.includes('\n'));
+  assert.equal(ok.body, '$(Remove-Item C:\\)'); // inert JSON data, never script text
+
+  const fake = fakeOutlookRunner({ hangSend: true, exitOnKill: true });
+  const bridge = new OutlookComBridge({ runner: fake.runner, platform: 'win32', timeoutMs: 5000 });
+  const pending = bridge.sendOne('ahmed@edf.edu.eg', {
+    recipient: { email: 'a@example.com' }, subject: 'S', body: 'B', attachments: [],
+  });
+  await new Promise((r) => setTimeout(r, 10));
+  bridge.cancelCurrent();
+  await assert.rejects(pending, (e) => e.uncertain === true);
 });

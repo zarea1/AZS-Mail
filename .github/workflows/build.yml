@@ -1,4 +1,4 @@
-name: Build AZS Mail v2.0.0
+name: Build AZS Mail v2.1.0
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     branches:
       - main
     tags:
-      - "v2.0.0"
+      - "v2.1.0"
 
 permissions:
   contents: write
@@ -124,7 +124,7 @@ jobs:
       - name: Verify installer artifact
         shell: pwsh
         run: |
-          $installer = "dist/AZS-Mail-Setup-2.0.0.exe"
+          $installer = "dist/AZS-Mail-Setup-2.1.0.exe"
           if (-not (Test-Path $installer)) {
             Get-ChildItem dist -Recurse | ForEach-Object { Write-Host $_.FullName }
             throw "Installer not found: $installer"
@@ -139,61 +139,59 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AZS-Mail-Setup-2.0.0
-          path: dist/AZS-Mail-Setup-2.0.0.exe
+          name: AZS-Mail-Setup-2.1.0
+          path: dist/AZS-Mail-Setup-2.1.0.exe
           if-no-files-found: error
 
-      - name: Publish GitHub Release v2.0.0
+      - name: Publish GitHub Release v2.1.0
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.0
-          name: AZS Mail v2.0.0
-          files: dist/AZS-Mail-Setup-2.0.0.exe
+          tag_name: v2.1.0
+          name: AZS Mail v2.1.0
+          files: dist/AZS-Mail-Setup-2.1.0.exe
           fail_on_unmatched_files: true
           body: |
-            ## AZS Mail v2.0.0
+            ## AZS Mail v2.1.0
 
-            Windows bulk email sender by Ahmed Zarea: CSV/XLSX/TSV/TXT recipient
-            import (plus paste, manual entry and drag-and-drop), column mapping,
-            duplicate/invalid-row preview, templates, placeholders, and shared,
-            per-row, folder and ZIP attachments, with draft/resume. Sends via
-            Gmail, Outlook / Microsoft 365, or custom SMTP.
+            Professional fix for work/school accounts such as `@edf.edu.eg`:
+            you do **not** need to be an Admin. If Microsoft requires tenant
+            approval for the external multi-tenant app, AZS Mail now offers
+            ordered alternatives instead of a dead end.
+
+            ### New routes
+            - **Outlook Classic on this PC (COM):** no Admin and no Azure.
+              Detects classic Outlook accounts, tests the selected mailbox
+              without sending, and sends from it with per-recipient
+              attachments, CC/BCC/Reply-To, Sent Items, pacing, stop/resume
+              and uncertain-result protection. New Outlook does not support
+              COM; classic Outlook is required.
+            - **Single-tenant enterprise setup wizard:** Arabic step-by-step
+              registration inside the organisation tenant with public-client
+              localhost redirects and only delegated `User.Read` + `Mail.Send`
+              (`Mail.Send.Shared` only for an IT-granted shared mailbox).
+            - **IT admin-consent package:** Arabic/English request text and the
+              official admin-consent URL, copy/export only — never sent
+              automatically.
+            - **Smarter Microsoft sign-in:** optional work email selects
+              `organizations` with `login_hint`/`domain_hint`; precise AADSTS
+              diagnosis with repair/alternative actions.
+            - **Fallbacks:** shared mailbox Send As, SMTP AUTH only if IT
+              enabled it, or alternate account with Reply-To clearly marked
+              as not sending from the work domain.
+
+            Also fixed email validation rejecting valid subdomain mailboxes
+            such as `@edf.edu.eg`.
 
             ### Download and install
-            Download **AZS-Mail-Setup-2.0.0.exe** below and run it. The AZS icon
-            is used for the app, installer, uninstaller and shortcuts.
-
-            This build is **unsigned** (no code-signing certificate), so Windows
-            SmartScreen may warn on first run: click **More info**, then
-            **Run anyway**. Only do this for the installer downloaded from this
-            release.
+            Download **AZS-Mail-Setup-2.1.0.exe** below and run it. This build
+            is **unsigned**, so Windows SmartScreen may warn: click **More
+            info**, then **Run anyway**, only for this official release.
 
             ### Activation / lock
-            The app opens locked and is unlocked with Ahmed's activation code
-            (the code itself is not published here). After entry you may
-            optionally set your own personal lock code in Settings; the
-            activation code remains the recovery/master entry, so keep it safe.
-            Auto-lock, lock-now and rate-limited attempts are built in.
+            The app opens locked with Ahmed's activation code (not published
+            here). A personal lock code remains optional; the activation code
+            remains the recovery/master entry.
 
-            ### Outlook / Microsoft 365 routes
-            - **One-click Microsoft sign-in** (OAuth2 + Microsoft Graph) — the
-              recommended route, no password typed into the app.
-            - **Device-code sign-in** fallback if the browser flow is blocked.
-            - **Outlook SMTP with an app password**, with server settings filled
-              in automatically.
-            - **Custom Client ID** is available under advanced settings only.
-
-            Honest limit: if your organisation/tenant requires **admin consent**
-            or blocks third-party apps, sign-in can be refused by Microsoft/your
-            admin. AZS Mail cannot bypass tenant policy or admin consent — ask
-            your IT admin to approve the app, or use another route/account.
-
-            ### Sending limits to know
-            - Microsoft Graph route: inline attachments are limited to about
-              **3 MB total** per message; larger files need another route.
-            - Exchange Online limits apply to Outlook/Microsoft 365 accounts:
-              about **10,000 recipients per 24 hours** and **30 messages per
-              minute**; AZS Mail paces sending to respect the per-minute limit.
-            - Gmail and custom SMTP providers enforce their own daily/rate
-              limits; sending pauses/failures from the provider are reported,
-              not hidden.
+            Honest limit: tenant policy cannot be bypassed. Real
+            `@edf.edu.eg` Graph consent and Outlook Classic COM sending require
+            Ahmed's account/device test or IT approval.

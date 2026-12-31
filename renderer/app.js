@@ -1,5 +1,5 @@
 "use strict";
-/* AZS Mail v2.0.0 renderer. All privileged work goes through window.azs (preload IPC).
+/* AZS Mail v2.1.0 renderer. All privileged work goes through window.azs (preload IPC).
    No activation code, hash, password or token is stored in this file. */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -18,7 +18,7 @@ const baseName = (p) => String(p || "").split(/[\\/]/).pop();
 const IS_PREVIEW = !window.azs;
 if (IS_PREVIEW) {
   let previewUnlocked = false, progressCb = null, deviceCb = null;
-  const previewSettings = { profileName: "Ahmed Zarea", theme: "light", delayMs: 2000, pacePerMinute: 30, autoLockMinutes: 0, customClientId: "", tenant: "" };
+  const previewSettings = { profileName: "Ahmed Zarea", theme: "light", delayMs: 2000, pacePerMinute: 30, autoLockMinutes: 0, customClientId: "", tenant: "", workEmail: "", outlookComAccount: "", sharedMailbox: "" };
   const demoSend = async (payload) => {
     const list = payload.recipients || []; let sent = 0;
     for (let i = 0; i < list.length; i++) {
@@ -41,12 +41,20 @@ if (IS_PREVIEW) {
     pickAttachments: async () => [], pickFolder: async () => null, pickCsv: async () => null,
     validateAttachments: async (p) => ({ ok: true, demo: true, results: (p.recipients || []).map((r) => ({ email: r.email, attachment: r.attachment, ok: !!r.attachment })) }),
     testConnection: async () => ({ ok: false, message: "Browser preview: connection tests run inside the Electron app." }),
-    sendMail: demoSend, sendGraph: demoSend, cancelSend: async () => ({ ok: true }),
+    sendMail: demoSend, sendGraph: demoSend, sendOutlookCom: demoSend, cancelSend: async () => ({ ok: true }),
     onProgress: (cb) => { progressCb = cb; },
     msLogin: async () => ({ ok: false, message: "Browser preview: Microsoft sign-in runs inside the Electron app." }),
     msDeviceStart: async () => ({ ok: true, userCode: "DEMO-ONLY", verificationUri: "https://microsoft.com/devicelogin", expiresIn: 900, interval: 5, message: "Preview only — this is not a real Microsoft code." }),
     msDeviceCancel: async () => ({ ok: true }), msLogout: async () => ({ ok: true }),
     msStatus: async () => ({ connected: false }),
+    msTestConnection: async () => ({ ok: false, message: "Browser preview: Microsoft test runs inside the Electron app.", actions: ["outlook-com"] }),
+    msDiagnoseError: async () => ({ ok: true, message: "Preview diagnosis.", actions: ["outlook-com"] }),
+    enterpriseGuide: async () => ({ ok: true, steps: ["Preview only."], links: [] }),
+    itConsentPackage: async () => ({ ok: true, subject: "Preview", arabic: "Preview only.", english: "Preview only.", adminConsentUrl: "https://login.microsoftonline.com/organizations/v2.0/adminconsent" }),
+    exportItPackage: async () => ({ ok: false, message: "Browser preview: export runs inside the Electron app." }),
+    fallbackRoutes: async () => ({ ok: true, routes: [] }),
+    outlookDetect: async () => ({ ok: true, available: false, accounts: [], message: "Browser preview: Outlook Classic detection runs inside the Electron app on Windows." }),
+    outlookTest: async () => ({ ok: false, available: false, message: "Browser preview: Outlook Classic test runs inside the Electron app on Windows." }),
     onMsDevice: (cb) => { deviceCb = cb; },
     getHistory: async () => ({ campaigns: [], events: [], stats: { sent: 0, failed: 0, campaigns: 0 }, daily: [] }),
     clearHistory: async () => ({ ok: true }), exportHistory: async () => ({ ok: false, message: "Browser preview: nothing to export." }),
@@ -67,7 +75,7 @@ const state = {
   ms: { connected: false }, recipients: [], headers: [], rawRows: [], csvDir: '', folderFiles: [], mapping: { email: "", name: "", attachment: "" },
   cleanup: { total: 0, duplicates: 0 }, sharedAttachments: [], contacts: [], templates: [],
   notifications: [], unseenNotifs: 0, sending: false, step: 1, editingTemplateId: null,
-  deviceUri: "", lockTimer: null, pollTimer: null, draftRestored: false,
+  deviceUri: "", lockTimer: null, pollTimer: null, draftRestored: false, outlookAccounts: [], itPackage: null,
 };
 const PAGE_META = {
   dashboard: ["Dashboard", "Your real sending activity at a glance"],
@@ -77,7 +85,7 @@ const PAGE_META = {
   templates: ["Templates", "Reusable subjects and message bodies"],
   history: ["History", "Your real campaigns and per-recipient results"],
   settings: ["Settings", "Profile, theme, lock and sending pace"],
-  about: ["About", "AZS Mail v2.0.0"],
+  about: ["About", "AZS Mail v2.1.0"],
 };
 
 /* ---------- Toasts & notifications ---------- */
@@ -231,14 +239,19 @@ async function loadSettings() {
   $("#setPace").value = Number(state.settings.pacePerMinute ?? 30);
   $("#setClientId").value = state.settings.customClientId || state.settings.clientId || "";
   $("#setTenant").value = state.settings.tenant || "";
+  $("#workEmail").value = state.settings.workEmail || "";
+  $("#outlookComAccount").value = state.settings.outlookComAccount || state.settings.workEmail || "";
+  $("#enterpriseClientId").value = state.settings.customClientId || "";
+  $("#enterpriseTenant").value = state.settings.tenant || "";
+  $("#sharedMailbox").value = state.settings.sharedMailbox || "";
   const st = await call("lockStatus");
   if (st && typeof st.autoLockMinutes === "number") $("#setAutoLock").value = String(st.autoLockMinutes);
   else if (typeof state.settings.autoLockMinutes === "number") $("#setAutoLock").value = String(state.settings.autoLockMinutes);
 }
 async function persistSettings(patch) {
   Object.assign(state.settings, patch);
-  const { profileName, theme, delayMs, pacePerMinute, customClientId, tenant, autoLockMinutes, contacts, templates } = state.settings;
-  return call("saveSettings", { profileName, theme, delayMs, pacePerMinute, customClientId, tenant, autoLockMinutes, contacts, templates });
+  const { profileName, theme, delayMs, pacePerMinute, customClientId, tenant, autoLockMinutes, contacts, templates, workEmail, outlookComAccount, sharedMailbox } = state.settings;
+  return call("saveSettings", { profileName, theme, delayMs, pacePerMinute, customClientId, tenant, autoLockMinutes, contacts, templates, workEmail, outlookComAccount, sharedMailbox });
 }
 function loadLocalData() {
   // Contacts/templates live in the main-process settings store (encrypted when
@@ -321,6 +334,7 @@ function renderHistory() {
   const list = all.filter((c) => {
     if (f === "microsoft" && !/graph|microsoft/i.test(c.via || "")) return false;
     if (f === "smtp" && !/smtp/i.test(c.via || "")) return false;
+    if (f === "outlook-com" && !/outlook-classic/i.test(c.via || "")) return false;
     if (f === "failed" && !(c.failed > 0)) return false;
     if (f === "cancelled" && !c.cancelled) return false;
     if (!q) return true;
@@ -837,7 +851,7 @@ async function refreshMsStatus() {
   state.ms = st && typeof st === "object" ? st : { connected: false };
   updateConnectionUI();
 }
-function msAccountLabel() { return state.ms.account || state.ms.email || state.ms.userPrincipalName || state.ms.name || ""; }
+function msAccountLabel() { const a = state.ms.account; if (a && typeof a === "object") return a.email || a.userPrincipalName || a.displayName || ""; return a || state.ms.email || state.ms.userPrincipalName || state.ms.name || ""; }
 function updateConnectionUI() {
   const connected = !!state.ms.connected, label = msAccountLabel();
   $("#connDot").className = "dot " + (connected ? "dot-on" : "dot-off");
@@ -855,7 +869,8 @@ function updateConnectionUI() {
 }
 function updateBulkAccountHint() {
   const kind = $("#bulkAccount").value, hint = $("#bulkAccountHint");
-  if (kind === "microsoft") hint.textContent = state.ms.connected ? `✓ Connected${msAccountLabel() ? " as " + msAccountLabel() : ""}. Sending is paced to about 30 messages/minute.` : "⚠ Microsoft is not connected yet — go to Accounts and sign in first (one click).";
+  if (kind === "outlook-com") hint.textContent = $("#outlookComAccount").value.trim() ? `Outlook Classic: ${$("#outlookComAccount").value.trim()} · بلا Admin وبلا Azure · حد أقصى 30 رسالة/دقيقة.` : "⚠ افحص Outlook Classic في Accounts واختر حساب edf.edu.eg المسجل فيه.";
+  else if (kind === "microsoft") hint.textContent = state.ms.connected ? `✓ Connected${msAccountLabel() ? " as " + msAccountLabel() : ""}. Sending is paced to about 30 messages/minute.` : "⚠ Microsoft is not connected yet — go to Accounts. If admin consent blocks it, use Outlook Classic.";
   else {
     const cfg = smtpCfg(kind);
     hint.textContent = cfg.user && cfg.pass ? `SMTP ready: ${cfg.host}:${cfg.port} as ${cfg.user}.` : `Enter your ${kind === "custom" ? "SMTP" : kind} email and app password in Accounts first. Passwords are never saved.`;
@@ -882,12 +897,12 @@ function effectivePace() {
   const kind = $("#bulkAccount").value;
   const delay = Math.max(0, Number($("#delayInput").value || 0));
   const paceCap = Math.max(1, Number(state.settings.pacePerMinute || 30));
-  const minGap = (kind === "microsoft" || kind === "outlook") ? Math.max(2000, 60000 / paceCap) : 60000 / Math.max(paceCap, 60);
+  const minGap = (kind === "microsoft" || kind === "outlook" || kind === "outlook-com") ? Math.max(2000, 60000 / paceCap) : 60000 / Math.max(paceCap, 60);
   return { delay, gap: Math.max(delay, minGap), paceCap, kind };
 }
 function renderReview() {
   const s = recipientStats(), a = attachStats(), p = effectivePace();
-  const kindLabel = { microsoft: `Microsoft (Graph)${msAccountLabel() ? " · " + msAccountLabel() : ""}`, outlook: `Outlook SMTP · ${$("#outlookEmail").value || "—"}`, gmail: `Gmail SMTP · ${$("#gmailEmail").value || "—"}`, custom: `Custom SMTP · ${$("#customHost").value || "—"}` }[p.kind];
+  const kindLabel = { "outlook-com": `Outlook Classic · ${$("#outlookComAccount").value || "—"}`, microsoft: `Microsoft (Graph)${msAccountLabel() ? " · " + msAccountLabel() : ""}`, outlook: `Outlook SMTP · ${$("#outlookEmail").value || "—"}`, gmail: `Gmail SMTP · ${$("#gmailEmail").value || "—"}`, custom: `Custom SMTP · ${$("#customHost").value || "—"}` }[p.kind];
   $("#revAccount").textContent = kindLabel;
   $("#revValid").textContent = s.valid.length;
   $("#revInvalidDup").textContent = `${s.invalid.length} / ${s.duplicates}`;
@@ -902,7 +917,7 @@ function renderReview() {
   if (a.unknown) warnings.push(`${a.unknown} attachment(s) have not been validated yet — use “Validate attachments” in Step 1 or 3.`);
   if (!$("#subjectInput").value.trim()) warnings.push("Subject is empty — emails without a subject often land in spam.");
   if (p.kind === "microsoft" && !state.ms.connected) warnings.push("Microsoft is not connected — sign in from Accounts before sending.");
-  if ((p.kind === "microsoft" || p.kind === "outlook") && p.delay < 2000) warnings.push(`Your delay (${p.delay} ms) is faster than the Microsoft/Outlook limit of ~30 messages/minute, so AZS Mail will pace sending to ~30/minute automatically.`);
+  if ((p.kind === "microsoft" || p.kind === "outlook" || p.kind === "outlook-com") && p.delay < 2000) warnings.push(`Your delay (${p.delay} ms) is faster than the Microsoft/Outlook limit of ~30 messages/minute, so AZS Mail will pace sending to ~30/minute automatically.`);
   if (s.valid.length > 500) warnings.push("Large campaign: check your provider's daily sending limit before starting, or split the list.");
   $("#reviewWarnings").innerHTML = warnings.length ? `<div class="warn-box">⚠ ${warnings.map(esc).join("<br>⚠ ")}</div>` : `<div class="status-box connected"><strong>✓ Everything looks ready.</strong> Send a test to yourself, then press the big Send button.</div>`;
   $("#sendBtn").disabled = state.sending || !s.valid.length;
@@ -911,8 +926,11 @@ function buildPayload(recipients) {
   const kind = $("#bulkAccount").value, p = effectivePace();
   const subject = $("#subjectInput").value, body = $("#bodyInput").value, isHtml = $("#htmlToggle").checked;
   return {
-    via: kind === "microsoft" ? "microsoft-graph" : `smtp-${kind}`,
-    account: kind, cfg: kind === "microsoft" ? undefined : smtpCfg(kind),
+    via: kind === "microsoft" ? "microsoft-graph" : kind === "outlook-com" ? "outlook-classic-com" : `smtp-${kind}`,
+    account: kind === "outlook-com" ? $("#outlookComAccount").value.trim() : kind,
+    outlookAccount: kind === "outlook-com" ? $("#outlookComAccount").value.trim() : undefined,
+    sharedMailbox: kind === "microsoft" ? ($("#sharedMailbox").value.trim() || undefined) : undefined,
+    cfg: (kind === "microsoft" || kind === "outlook-com") ? undefined : smtpCfg(kind),
     subject, body, html: isHtml ? body : undefined, isHtml,
     cc: $("#ccInput").value.trim() || undefined, bcc: $("#bccInput").value.trim() || undefined,
     replyTo: $("#replyToInput").value.trim() || undefined,
@@ -932,12 +950,13 @@ function logLine(text, cls = "") {
   const log = $("#sendLog"); log.appendChild(el); log.scrollTop = log.scrollHeight;
 }
 async function sendPayload(payload) {
-  return $("#bulkAccount").value === "microsoft" ? call("sendGraph", payload) : call("sendMail", payload);
+  const kind = $("#bulkAccount").value; return kind === "microsoft" ? call("sendGraph", payload) : kind === "outlook-com" ? call("sendOutlookCom", payload) : call("sendMail", payload);
 }
 async function sendTest() {
   const email = $("#testEmail").value.trim();
   if (!isEmail(email)) { $("#testSendMsg").textContent = "Enter a valid test email address first."; return; }
-  if ($("#bulkAccount").value === "microsoft" && !state.ms.connected) { $("#testSendMsg").textContent = "Connect Microsoft in Accounts first."; return; }
+  if ($("#bulkAccount").value === "microsoft" && !state.ms.connected) { $("#testSendMsg").textContent = "Connect Microsoft in Accounts first, or choose Outlook Classic."; return; }
+  if ($("#bulkAccount").value === "outlook-com" && !isEmail($("#outlookComAccount").value.trim())) { $("#testSendMsg").textContent = "اختر حساب Outlook Classic في Accounts أولاً."; return; }
   $("#testSendBtn").disabled = true; $("#testSendMsg").textContent = "Sending test…";
   const sample = recipientStats().valid[0] || { email, name: state.settings.profileName || "Ahmed Zarea", vars: { name: state.settings.profileName || "Ahmed Zarea", email } };
   const payload = buildPayload([{ ...sample, email }]);
@@ -953,8 +972,9 @@ async function sendCampaign() {
   const s = recipientStats();
   if (!s.valid.length) { toast("Add at least one valid recipient first (Step 1).", "bad"); gotoStep(1); return; }
   if (!$("#subjectInput").value.trim() && !(await confirmDialog("Empty subject", "Send with an empty subject? Such emails often land in spam.", "Send anyway"))) return;
-  if ($("#bulkAccount").value === "microsoft" && !state.ms.connected) { toast("Connect Microsoft in Accounts first, or choose SMTP.", "bad"); gotoPage("accounts"); return; }
-  if ($("#bulkAccount").value !== "microsoft") { const cfg = smtpCfg($("#bulkAccount").value); if (!cfg.user || !cfg.pass) { toast("Enter your SMTP email and app password in Accounts first.", "bad"); gotoPage("accounts"); return; } }
+  if ($("#bulkAccount").value === "microsoft" && !state.ms.connected) { toast("Connect Microsoft in Accounts first, or choose Outlook Classic.", "bad"); gotoPage("accounts"); return; }
+  if ($("#bulkAccount").value === "outlook-com" && !isEmail($("#outlookComAccount").value.trim())) { toast("اختر حساب Outlook Classic في Accounts أولاً.", "bad"); gotoPage("accounts"); return; }
+  if (!["microsoft", "outlook-com"].includes($("#bulkAccount").value)) { const cfg = smtpCfg($("#bulkAccount").value); if (!cfg.user || !cfg.pass) { toast("Enter your SMTP email and app password in Accounts first.", "bad"); gotoPage("accounts"); return; } }
   const a = attachStats();
   if (!(await confirmDialog("Send campaign?", `Send to ${s.valid.length} valid recipient(s) via ${$("#bulkAccount").selectedOptions[0].textContent}?${s.invalid.length ? ` ${s.invalid.length} invalid will be skipped.` : ""}${a.missing ? ` ${a.missing} missing attachment(s) — those recipients will be skipped.` : ""}`, "🚀 Send now"))) return;
   state.sending = true; $("#sendBtn").disabled = true; $("#stopBtn").disabled = false;
@@ -1023,6 +1043,98 @@ function toggleTheme() {
 async function lockNowUI() { await call("lockNow"); forceLock("Locked. Enter the activation code or your personal code to continue."); }
 
 /* ---------- Bindings ---------- */
+
+/* ---------- Enterprise routes: no Admin account required ---------- */
+function workEmailValue() { return $("#workEmail").value.trim().toLowerCase(); }
+function msPayload(extra = {}) {
+  const payload = { accountType: $("#msAccountType").value, ...extra };
+  const workEmail = workEmailValue();
+  if (workEmail) payload.workEmail = workEmail;
+  const clientId = $("#enterpriseClientId").value.trim() || state.settings.customClientId;
+  const tenant = $("#enterpriseTenant").value.trim() || state.settings.tenant;
+  if (clientId) payload.clientId = clientId;
+  if (tenant) payload.tenant = tenant;
+  if ($("#sharedMailbox").value.trim()) { payload.sharedMailbox = $("#sharedMailbox").value.trim(); payload.includeSharedScope = true; }
+  return payload;
+}
+function showDiagnosis(message, actions = []) {
+  const box = $("#routeDiagnosis");
+  const labels = { "outlook-com": "استخدام Outlook Classic", "enterprise-setup": "إعداد داخل جهة العمل", "it-package": "حزمة طلب IT", retry: "إعادة المحاولة", "retry-organizations": "إعادة المحاولة بحساب عمل", "shared-mailbox": "صندوق مشترك Send As" };
+  box.innerHTML = `<strong>${esc(message)}</strong>` + (actions.length ? `<div class="btn-row">${actions.map((a) => `<button type="button" class="secondary-btn" data-route-action="${esc(a)}">${esc(labels[a] || a)}</button>`).join("")}</div>` : "");
+  $$("[data-route-action]", box).forEach((b) => b.addEventListener("click", () => routeAction(b.dataset.routeAction)));
+}
+function routeAction(action) {
+  gotoPage("accounts");
+  const target = { "outlook-com": "#outlookComCard", "enterprise-setup": "#enterpriseCard", "it-package": "#itPackageCard", "shared-mailbox": "#fallbackCard" }[action];
+  if (action === "retry" || action === "retry-organizations") { $("#msLoginBtn").click(); return; }
+  if (target) document.querySelector(target).scrollIntoView({ behavior: "smooth", block: "start" });
+  if (action === "outlook-com") detectOutlook();
+  if (action === "enterprise-setup") loadEnterpriseGuide();
+  if (action === "it-package") prepareItPackage();
+}
+async function detectOutlook() {
+  const msg = $("#outlookComMsg"); msg.textContent = "جارٍ فحص Outlook Classic والحسابات…";
+  const res = await call("outlookDetect");
+  state.outlookAccounts = res?.accounts || [];
+  const sel = $("#outlookComSelect");
+  sel.innerHTML = state.outlookAccounts.length
+    ? state.outlookAccounts.map((a) => `<option value="${esc(a.email)}">${esc(a.displayName || a.email)} · ${esc(a.email)}</option>`).join("")
+    : `<option value="">لم يتم العثور على حسابات</option>`;
+  const preferred = state.outlookAccounts.find((a) => /@edf\.edu\.eg$/i.test(a.email || "")) || state.outlookAccounts[0];
+  if (preferred?.email) {
+    sel.value = preferred.email;
+    $("#outlookComAccount").value = preferred.email;
+    if (!workEmailValue()) $("#workEmail").value = preferred.email;
+    await persistSettings({ outlookComAccount: preferred.email, workEmail: $("#workEmail").value.trim() });
+  }
+  msg.textContent = res?.message || "تعذر فحص Outlook Classic.";
+  showDiagnosis(res?.available && preferred ? `Outlook Classic جاهز والحساب ${preferred.email} مسجل فيه. يمكنك الإرسال بلا Admin وبلا Azure.` : (res?.message || "Outlook Classic غير متاح."), res?.available ? ["outlook-com"] : ["enterprise-setup", "it-package"]);
+  updateBulkAccountHint();
+  return res;
+}
+async function testOutlook() {
+  const email = $("#outlookComAccount").value.trim();
+  if (!isEmail(email)) { $("#outlookComMsg").textContent = "أدخل أو اختر حساب Outlook Classic أولاً."; return; }
+  $("#outlookComMsg").textContent = "جارٍ اختبار الحساب دون إرسال…";
+  const res = await call("outlookTest", { accountEmail: email });
+  $("#outlookComMsg").textContent = res?.message || "تعذر اختبار الحساب.";
+  toast($("#outlookComMsg").textContent, res?.ok ? "good" : "bad");
+  if (res?.ok) await persistSettings({ outlookComAccount: email, workEmail: workEmailValue() || email });
+}
+async function loadEnterpriseGuide() {
+  const res = await call("enterpriseGuide", { workEmail: workEmailValue() || undefined });
+  $("#enterpriseSteps").innerHTML = (res?.steps || []).map((step) => `<li>${esc(step)}</li>`).join("");
+  $("#enterpriseLinks").innerHTML = (res?.links || []).map((l) => `<button type="button" class="ghost-btn" data-ext="${esc(l.url)}">${esc(l.label)}</button>`).join("");
+  $$("#enterpriseLinks [data-ext]").forEach((b) => b.addEventListener("click", () => call("openExternal", b.dataset.ext)));
+  if (res?.warning) $("#enterpriseMsg").textContent = res.warning;
+  return res;
+}
+async function prepareItPackage() {
+  const payload = msPayload();
+  const res = await call("itConsentPackage", payload);
+  if (!res?.ok) { $("#itMsg").textContent = res?.message || "تعذر تجهيز حزمة IT."; return res; }
+  state.itPackage = res;
+  $("#itPackageText").value = `${res.subject}\n\n${res.arabic}\n\n---\n\n${res.english}`;
+  $("#itMsg").textContent = "الحزمة جاهزة. راجعها ثم انسخها أو صدّرها وأرسلها بنفسك إلى IT؛ لن يتم إرسالها تلقائيًا.";
+  return res;
+}
+async function loadFallbackRoutes() {
+  const res = await call("fallbackRoutes");
+  $("#fallbackList").innerHTML = (res?.routes || []).map((r) => `<div class="list-row"><div><strong>${esc(r.title)}</strong><small>${esc(r.note)}</small></div><span class="pill">${r.needsAdmin ? "يحتاج IT" : "بلا Admin"}</span></div>`).join("");
+}
+async function diagnoseRoutes() {
+  $("#diagnoseMsg").textContent = "جارٍ التشخيص…";
+  const outlook = await detectOutlook();
+  await loadEnterpriseGuide(); await loadFallbackRoutes();
+  if (state.ms.connected) {
+    const test = await call("msTestConnection");
+    $("#diagnoseMsg").textContent = test?.message || "تعذر اختبار Microsoft Graph.";
+    if (!test?.ok) showDiagnosis(test?.message || "Microsoft Graph غير جاهز.", test?.actions || ["outlook-com", "enterprise-setup", "it-package"]);
+  } else {
+    $("#diagnoseMsg").textContent = outlook?.available ? "Outlook Classic هو المسار الجاهز الآن؛ Microsoft Graph اختياري إذا وافقت الجهة." : "Outlook Classic غير جاهز؛ أكمل الإعداد المؤسسي أو حزمة IT.";
+  }
+}
+
 function bindUI() {
   // Lock
   $("#unlockBtn").addEventListener("click", tryUnlock);
@@ -1172,21 +1284,18 @@ function bindUI() {
   $("#msLoginBtn").addEventListener("click", async () => {
     const btn = $("#msLoginBtn"), msg = $("#msLoginMsg");
     btn.disabled = true; msg.innerHTML = `<span class="spinner"></span> Opening Microsoft sign-in… أكمل تسجيل الدخول في نافذة مايكروسوفت.`;
-    const payload = { accountType: $("#msAccountType").value };
-    if (state.settings.customClientId) payload.clientId = state.settings.customClientId;
-    if (state.settings.tenant) payload.tenant = state.settings.tenant;
+    const payload = msPayload();
     const res = await call("msLogin", payload);
     btn.disabled = false;
     await refreshMsStatus();
-    msg.textContent = state.ms.connected ? `✓ Connected${msAccountLabel() ? " as " + msAccountLabel() : ""}.` : consentExplanation(res?.message) + ((res && res.message) || "Sign-in did not complete.");
+    msg.textContent = state.ms.connected ? `✓ Connected${msAccountLabel() ? " as " + msAccountLabel() : ""}.` : ((res && res.message) || "Sign-in did not complete.");
+    if (!state.ms.connected) showDiagnosis(msg.textContent, res?.actions || ["outlook-com", "enterprise-setup", "it-package"]);
     toast(msg.textContent, state.ms.connected ? "good" : "bad");
   });
   $("#msLogoutBtn").addEventListener("click", async () => { await call("msLogout"); await refreshMsStatus(); toast("Signed out of Microsoft."); });
   $("#deviceStartBtn").addEventListener("click", async () => {
     const msg = $("#deviceMsg"); msg.textContent = "Requesting a device code from Microsoft…";
-    const payload = { accountType: $("#msAccountType").value };
-    if (state.settings.customClientId) payload.clientId = state.settings.customClientId;
-    if (state.settings.tenant) payload.tenant = state.settings.tenant;
+    const payload = msPayload();
     const res = await call("msDeviceStart", payload);
     if (res && res.ok && res.userCode) {
       state.deviceUri = res.verificationUri || "https://microsoft.com/devicelogin";
@@ -1194,7 +1303,7 @@ function bindUI() {
       $("#devicePanel").hidden = false;
       $("#deviceStatus").innerHTML = `<span class="spinner"></span> Waiting for you to finish signing in on Microsoft's page… بانتظار إتمام تسجيل الدخول.`;
       msg.textContent = res.message || "";
-    } else msg.textContent = consentExplanation(res?.message) + ((res && res.message) || "Could not start device-code sign-in.");
+    } else { msg.textContent = (res && res.message) || "Could not start device-code sign-in."; showDiagnosis(msg.textContent, res?.actions || ["outlook-com", "enterprise-setup", "it-package"]); }
   });
   $("#deviceCopyBtn").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("#deviceCodeText").textContent.trim()); toast("Device code copied ✓", "good"); }
@@ -1212,7 +1321,7 @@ function bindUI() {
       toast($("#deviceMsg").textContent, "good");
     } else {
       $("#devicePanel").hidden = true;
-      $("#deviceMsg").textContent = consentExplanation(ev.message) + (ev.message || (ev.type === "expired" ? "The device code expired — request a new one." : "Device-code sign-in failed."));
+      $("#deviceMsg").textContent = ev.message || (ev.type === "expired" ? "The device code expired — request a new one." : "Device-code sign-in failed."); showDiagnosis($("#deviceMsg").textContent, ev.actions || ["outlook-com", "enterprise-setup", "it-package"]);
       toast($("#deviceMsg").textContent, "bad");
     }
   });
@@ -1224,6 +1333,72 @@ function bindUI() {
   $("#customUseBtn").addEventListener("click", () => useSmtp("custom"));
   ["outlookEmail", "outlookPass", "gmailEmail", "gmailPass", "customHost", "customUser", "customPass"].forEach((id) =>
     document.getElementById(id).addEventListener("input", updateBulkAccountHint));
+
+
+  // Enterprise routes
+  $("#routeOutlookBtn").addEventListener("click", () => routeAction("outlook-com"));
+  $("#routeEnterpriseBtn").addEventListener("click", () => routeAction("enterprise-setup"));
+  $("#routeItBtn").addEventListener("click", () => routeAction("it-package"));
+  $("#routeFallbackBtn").addEventListener("click", async () => { await loadFallbackRoutes(); routeAction("shared-mailbox"); });
+  $("#diagnoseBtn").addEventListener("click", diagnoseRoutes);
+  $("#msTestBtn").addEventListener("click", async () => {
+    const res = await call("msTestConnection");
+    $("#diagnoseMsg").textContent = res?.message || "تعذر اختبار Microsoft Graph.";
+    showDiagnosis($("#diagnoseMsg").textContent, res?.ok ? [] : (res?.actions || ["outlook-com", "enterprise-setup", "it-package"]));
+  });
+  $("#workEmail").addEventListener("change", async () => {
+    const email = workEmailValue();
+    if (email && !$("#outlookComAccount").value.trim()) $("#outlookComAccount").value = email;
+    await persistSettings({ workEmail: email, outlookComAccount: $("#outlookComAccount").value.trim() });
+  });
+  $("#outlookDetectBtn").addEventListener("click", detectOutlook);
+  $("#outlookComTestBtn").addEventListener("click", testOutlook);
+  $("#outlookComSelect").addEventListener("change", async (e) => {
+    if (e.target.value) { $("#outlookComAccount").value = e.target.value; await persistSettings({ outlookComAccount: e.target.value }); updateBulkAccountHint(); }
+  });
+  $("#outlookComUseBtn").addEventListener("click", async () => {
+    const email = $("#outlookComAccount").value.trim();
+    if (!isEmail(email)) { toast("اختر حساب Outlook Classic أولاً.", "bad"); return; }
+    await persistSettings({ outlookComAccount: email, workEmail: workEmailValue() || email });
+    $("#bulkAccount").value = "outlook-com"; updateBulkAccountHint(); saveDraft(); gotoPage("bulk"); gotoStep(2);
+    toast(`Outlook Classic selected: ${email}`, "good");
+  });
+  $("#enterpriseGuideBtn").addEventListener("click", loadEnterpriseGuide);
+  $("#enterpriseSaveBtn").addEventListener("click", async () => {
+    await persistSettings({ customClientId: $("#enterpriseClientId").value.trim(), tenant: $("#enterpriseTenant").value.trim(), sharedMailbox: $("#sharedMailbox").value.trim(), workEmail: workEmailValue() });
+    $("#setClientId").value = $("#enterpriseClientId").value.trim(); $("#setTenant").value = $("#enterpriseTenant").value.trim();
+    $("#enterpriseMsg").textContent = "تم حفظ الإعداد المؤسسي. اضغط اختبار الإعداد لتسجيل الدخول والتحقق دون إرسال.";
+  });
+  $("#enterpriseTestBtn").addEventListener("click", async () => {
+    await persistSettings({ customClientId: $("#enterpriseClientId").value.trim(), tenant: $("#enterpriseTenant").value.trim(), sharedMailbox: $("#sharedMailbox").value.trim(), workEmail: workEmailValue() });
+    $("#enterpriseMsg").textContent = "جارٍ فتح تسجيل دخول مايكروسوفت الرسمي…";
+    const res = await call("msLogin", msPayload({ accountType: "organizations" }));
+    await refreshMsStatus();
+    if (state.ms.connected) {
+      const test = await call("msTestConnection");
+      $("#enterpriseMsg").textContent = test?.message || `✓ Connected as ${msAccountLabel()}`;
+      showDiagnosis($("#enterpriseMsg").textContent, []);
+    } else {
+      $("#enterpriseMsg").textContent = res?.message || "لم يكتمل الإعداد المؤسسي.";
+      showDiagnosis($("#enterpriseMsg").textContent, res?.actions || ["outlook-com", "it-package"]);
+    }
+  });
+  $("#itPrepareBtn").addEventListener("click", prepareItPackage);
+  $("#itCopyBtn").addEventListener("click", async () => {
+    if (!$("#itPackageText").value.trim()) await prepareItPackage();
+    try { await navigator.clipboard.writeText($("#itPackageText").value); $("#itMsg").textContent = "تم نسخ حزمة طلب IT ✓"; }
+    catch { $("#itMsg").textContent = "تعذر النسخ التلقائي؛ حدّد النص وانسخه يدويًا."; }
+  });
+  $("#itExportBtn").addEventListener("click", async () => {
+    const res = await call("exportItPackage", msPayload());
+    $("#itMsg").textContent = res?.ok ? `تم تصدير الحزمة إلى ${res.path}` : (res?.canceled ? "أُلغي التصدير." : (res?.message || "تعذر تصدير الحزمة."));
+    if (res?.ok) { state.itPackage = res; $("#itPackageText").value = `${res.subject}\n\n${res.arabic}\n\n---\n\n${res.english}`; }
+  });
+  $("#itOpenConsentBtn").addEventListener("click", async () => {
+    const pkg = state.itPackage || await prepareItPackage();
+    if (pkg?.adminConsentUrl) await call("openExternal", pkg.adminConsentUrl);
+  });
+  loadEnterpriseGuide(); loadFallbackRoutes();
 
   // Contacts
   $("#contactSearch").addEventListener("input", renderContacts);

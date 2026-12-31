@@ -1,8 +1,9 @@
-# AZS Mail v2.0.0 — Security audit
+# AZS Mail v2.1.0 — Security audit
 
 Scope: activation lock, Electron/IPC, external links/files, CSV/XLSX/ZIP and
-attachments, HTML preview, OAuth/tokens, SMTP credentials, dependencies,
-data leakage/logs, sending limits and duplicate prevention. No activation
+attachments, HTML preview, OAuth/tokens, enterprise consent routes, Outlook
+Classic COM bridge, SMTP credentials, dependencies, data leakage/logs,
+sending limits and duplicate prevention. No activation
 code is recorded here. Real Outlook sign-in/send still requires Ahmed's own
 `@edf.edu.eg` account test; tenant/admin-consent policy cannot be bypassed.
 
@@ -23,6 +24,10 @@ code is recorded here. Real Outlook sign-in/send still requires Ahmed's own
 | Low | Draft/settings/import payloads and campaign size had no hard caps. | Caps added for data files, pasted data, ZIP, draft/settings, recipients, body and attachment totals. |
 | Low | CSV formula-injection helper was missing for future CSV exports. | `csvSafeCell` neutralises leading `= + - @` tab/CR cells and is covered by tests. History export is JSON. |
 
+| High | Email validation rejected valid subdomain mailboxes such as `@edf.edu.eg`, making the work account appear unacceptable. | Validator now accepts valid multi-label domains while rejecting malformed labels; covered by v2.1 tests. |
+| Medium | A multi-tenant unverified-publisher app could be blocked by risk-based step-up/user-consent policy, with only a generic “ask admin” outcome. | Precise AADSTS classification, work-email `organizations` + `login_hint`/`domain_hint`, single-tenant setup wizard, IT consent package, and Outlook Classic alternative; no policy bypass. |
+| Medium | Outlook COM automation could become command injection if user data were interpolated into PowerShell. | Fixed bridge script, fixed argv, user data only as JSON on stdin, validated addresses/attachments, sensitive-file block, no `Invoke-Expression`, uncertain send never resent. |
+
 ## Verified controls
 
 - Lock screen renders before app data; feature/data IPC is gated in the main
@@ -41,10 +46,13 @@ code is recorded here. Real Outlook sign-in/send still requires Ahmed's own
   Microsoft routes, respects Graph `Retry-After`, and never auto-resends an
   uncertain SMTP DATA / Graph network outcome. Resume skips accepted and
   uncertain recipients.
-- Dependencies: `npm audit` reported 0 known vulnerabilities at audit time
-  for the pinned dependency set.
+- Enterprise routes: admin-consent URL is built only for a validated tenant/domain and registered localhost redirect URI, with least-privilege delegated scopes. IT package export is user-initiated and never sent automatically.
+- Outlook COM: bridge script is a fixed constant written to a private temp file; recipients/subject/body/paths travel as JSON stdin, never command-line/script interpolation. Account must exist in the classic Outlook profile; attachments must be existing absolute non-sensitive files. Timeout/cancel/Send failure is uncertain and excluded from resume.
+- Dependencies: the v2.0 audit reported 0 known vulnerabilities for the then-pinned set; v2.1 adds no runtime dependency. A fresh registry audit was unavailable in the build environment and should be checked in CI.
 
 ## Residual risks / honest limits
+
+- **Medium:** Outlook Classic COM and real `@edf.edu.eg` consent were tested with mocks/local fixtures, not Ahmed's Windows profile or tenant. New Outlook does not support COM; Programmatic Access, antivirus, Conditional Access, assignment-required and tenant consent policy can still block a route.
 
 - **Medium:** the fixed activation code is verified against an embedded
   SHA-256 hash in a public repository. Online guessing is rate-limited, but
